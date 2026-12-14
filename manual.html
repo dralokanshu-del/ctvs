@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ICU manual · CTVS Companion</title>
+<style>
+:root{color-scheme:light;--ink:#0d1b2e;--mut:#51627a;--blue:#1257c4;--deep:#0a3d96;--bg:#e9eef6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;background:#fff;border-bottom:1px solid #d3dcea}
+.bar h1{font-size:16px;margin:0;flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .pg{font-size:13px;color:var(--mut);white-space:nowrap}
+button,a.btn{font:inherit;font-size:14px;font-weight:700;min-height:40px;padding:8px 12px;border-radius:9px;border:1.5px solid #b8c6dc;background:#fff;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button.pri,a.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#pages{padding:12px 8px 28px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.page{background:#fff;box-shadow:0 1px 3px rgba(13,27,46,.15);position:relative;max-width:100%}
+.page canvas{display:block;width:100%;height:auto}
+.page .n{position:absolute;right:8px;bottom:6px;font-size:11px;color:#8a97a8}
+#msg{padding:30px 16px;text-align:center;color:var(--mut)}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#0d1b2e;color:#fff;padding:10px 14px;border-radius:10px;font-size:14px;max-width:92vw;display:none;z-index:9}
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>CTVS ICU Manual</h1>
+  <span class="pg" id="pg">Loading…</span>
+  <button id="zo" aria-label="Zoom out">−</button>
+  <button id="zi" aria-label="Zoom in">+</button>
+  <a class="btn pri" id="dl" href="manual/CTVS_ICU_Manual.pdf" download="CTVS_ICU_Manual.pdf">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg>
+    Download PDF</a>
+</div>
+<div id="pages"><div id="msg">Opening the manual…</div></div>
+<div id="toast" role="status"></div>
+
+<script type="module">
+import * as pdfjs from './vendor/pdfjs/pdf.min.js';
+pdfjs.GlobalWorkerOptions.workerSrc = './vendor/pdfjs/pdf.worker.min.js';
+const URL_PDF = 'manual/CTVS_ICU_Manual.pdf';
+const $ = id => document.getElementById(id);
+const host = $('pages');
+let doc, zoom = 1, rendered = new Map(), io;
+
+const toast = (t, ms = 3500) => { const el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => el.style.display = 'none', ms); };
+
+async function renderPage(n, box) {
+  const page = await doc.getPage(n);
+  const avail = Math.min(host.clientWidth - 16, 1000) * zoom;
+  const base = page.getViewport({ scale: 1 });
+  const cssScale = avail / base.width;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  const vp = page.getViewport({ scale: cssScale * dpr });
+  const c = document.createElement('canvas');
+  c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+  await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+  box.querySelector('canvas')?.remove();
+  box.prepend(c);
+}
+
+async function layout() {
+  host.innerHTML = '';
+  rendered.clear();
+  io?.disconnect();
+  const first = await doc.getPage(1);
+  const base = first.getViewport({ scale: 1 });
+  const w = Math.min(host.clientWidth - 16, 1000) * zoom;
+  io = new IntersectionObserver(ents => {
+    for (const e of ents) {
+      const n = +e.target.dataset.n;
+      if (e.isIntersecting) {
+        $('pg').textContent = `Page ${n} of ${doc.numPages}`;
+        if (!rendered.get(n)) { rendered.set(n, true); renderPage(n, e.target); }
+      }
+    }
+  }, { rootMargin: '600px 0px' });
+  for (let n = 1; n <= doc.numPages; n++) {
+    const box = document.createElement('div');
+    box.className = 'page'; box.dataset.n = n;
+    box.style.width = w + 'px';
+    box.style.minHeight = (w * base.height / base.width) + 'px';
+    box.innerHTML = `<span class="n">${n}</span>`;
+    host.appendChild(box);
+    io.observe(box);
+  }
+}
+
+try {
+  doc = await pdfjs.getDocument(URL_PDF).promise;
+  $('pg').textContent = `${doc.numPages} pages`;
+  await layout();
+} catch (err) {
+  host.innerHTML = '<div id="msg">The manual could not be displayed here. Use "Download PDF" to open it in your PDF reader.</div>';
+}
+
+const rezoom = f => { zoom = Math.min(2.5, Math.max(0.6, +(zoom * f).toFixed(2))); if (doc) layout(); };
+$('zi').addEventListener('click', () => rezoom(1.25));
+$('zo').addEventListener('click', () => rezoom(0.8));
+let rw = host.clientWidth;
+new ResizeObserver(() => { if (doc && Math.abs(host.clientWidth - rw) > 40) { rw = host.clientWidth; layout(); } }).observe(host);
+
+// Download: in the Android app save to Documents and open the share sheet; on the web use a normal download
+const Cap = (window.parent && window.parent.Capacitor) || window.Capacitor;
+$('dl').addEventListener('click', async ev => {
+  if (!Cap || !Cap.isNativePlatform || !Cap.isNativePlatform()) {
+    // Inside a claude.ai page: use its download service if offered, else open the PDF in a new tab
+    const host = window.claude || (window.parent && window.parent.claude);
+    if (!host || !host.use) return; // ordinary website: the link downloads normally
+    ev.preventDefault();
+    try {
+      const dl = await host.use('downloads');
+      if (!dl) throw 0;
+      const blob = await (await fetch(URL_PDF)).blob();
+      await dl.save({ filename: 'CTVS_ICU_Manual.pdf', data: blob });
+      toast('Manual saved');
+    } catch (e) {
+      if (e && e.code === 'declined') return;
+      const a = document.createElement('a'); a.href = new URL(URL_PDF, location.href).href; a.target = '_blank'; a.rel = 'noopener';
+      document.body.appendChild(a); a.click(); a.remove();
+    }
+    return;
+  }
+  ev.preventDefault();
+  const { Filesystem, Share } = Cap.Plugins || {};
+  if (!Filesystem) { toast('Download is not available in this build.'); return; }
+  try {
+    const buf = await (await fetch(URL_PDF)).arrayBuffer();
+    let bin = ''; const u8 = new Uint8Array(buf);
+    for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+    const data = btoa(bin);
+    let res, where;
+    try { res = await Filesystem.writeFile({ path: 'CTVS_ICU_Manual.pdf', data, directory: 'DOCUMENTS', recursive: true }); where = 'Saved to Documents/CTVS_ICU_Manual.pdf'; }
+    catch (e) { res = await Filesystem.writeFile({ path: 'CTVS_ICU_Manual.pdf', data, directory: 'CACHE' }); where = 'Choose where to save or open the manual'; }
+    toast(where);
+    if (Share) { try { await Share.share({ title: 'CTVS ICU Manual', url: res.uri, dialogTitle: 'Save or open the manual' }); } catch (e) { /* user closed the sheet */ } }
+  } catch (e) { toast('Could not save the PDF: ' + (e && e.message || e)); }
+});
+</script>
+</body>
+</html>

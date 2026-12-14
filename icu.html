@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ICU drugs · CTVS Companion</title>
+<meta name="claude:search" content="A bedside infusion calculator for a cardiothoracic and vascular surgery ICU. Pick a drug, set its syringe concentration and the patient's weight, then type a dose to get the pump rate in ml/hr, or type the running ml/hr to get the dose back. It includes a titration table, a list of all running infusions with total fluid, a builder for weight-based dilutions, and a weight-based bolus dose section for antiarrhythmics, resuscitation drugs, sedation and antibiotics with volumes to draw up, plus a searchable list of fixed adult standard doses. Styled like a pharmacy label in green, pink and black.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#0b0b0b,#e8f4ee);--mut:light-dark(#4b5650,#9fb5aa);--em:#00a86b;--emd:light-dark(#00875a,#2fd49a);--pk:light-dark(#ffd6e0,#3b1d27);--line:light-dark(#0b0b0b,#2c4a3c);--fld:light-dark(#fff,#0a2219);--warn:light-dark(#b25e00,#ffb35c);--bad:light-dark(#c8102e,#ff6b7d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-weight:800;line-height:1.05;margin:0}h2{font-size:24px;margin-bottom:12px}
+.w{max-width:1100px;margin:0 auto;padding:0 16px}
+input,select,button{font:inherit;font-size:16px;color:var(--ink)}
+input,select{background:var(--fld);border:2px solid var(--line);border-radius:6px;padding:9px 10px;min-height:44px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+button{min-height:44px;border:2px solid var(--line);background:var(--ink);color:var(--bg);border-radius:6px;padding:8px 14px;font-weight:600;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+label{font-size:14px;font-weight:600;display:block;margin-bottom:4px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}th{font-size:13px;color:var(--mut);font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+/* CTVS Companion blue theme */
+:root,:root[data-theme]{color-scheme:light;--bg:#fff;--ink:#0d1b2e;--mut:#51627a;--em:#1257c4;--emd:#0f7b4e;--pk:#eaf1ff;--line:#0d1b2e;--fld:#fff;--warn:#b25e00;--bad:#c8102e}
+button{background:#1257c4;border-color:#1257c4;color:#fff}button.ghost{background:#fff;color:#1257c4}
+.top{background:linear-gradient(135deg,#0a3d96,#1257c4);color:#fff}.top p a{color:#fff!important}.wt{border-color:#0a2a66}
+.ag{color:#fff}.bd2 .nm{background:none;color:var(--ink)}.bd2 .x{background:#fff;color:var(--ink);border-color:#b8c6dc}
+input,select{border-color:#b8c6dc}.res{border-color:#b8c6dc}.logo{display:none}
+.emb .top h1,.emb .intro{display:none}.emb .top{padding:10px 0}.emb .top .w{align-items:center}.emb .top p{margin:0}
+</style>
+<script>if(window.self!==window.top)document.documentElement.classList.add('emb')</script>
+</head>
+<body>
+
+<style>
+.top{background:var(--em);color:#04140d;padding:22px 0 20px}
+.top .w{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end}
+.top h1{font-size:clamp(30px,6vw,48px)}
+.logo{width:1.1em;height:1.1em;vertical-align:-.18em;margin-right:.3em;border-radius:22%;box-shadow:0 0 0 2px #04140d}
+.top p{margin:6px 0 0;font-size:15px}
+.wt{background:#fff;border:2px solid #04140d;border-radius:8px;padding:8px 10px;width:170px;color:#04140d}
+.wt label{color:#04140d;margin:0}
+.wt div{display:flex;align-items:baseline;gap:6px}
+.wt input{border:0;padding:0;font-size:32px;font-weight:800;min-height:44px;background:transparent;color:#04140d}
+.wt span{font-weight:800}
+@media(max-width:560px){.top .w{grid-template-columns:1fr}.wt{width:100%}}
+</style>
+<header class="top"><div class="w">
+  <div><h1><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#00a86b"/><path d="M32 53C18 43 9 35 9 24.5 9 17.6 14.4 12 21 12c4.6 0 8.6 2.6 11 6.5C34.4 14.6 38.4 12 43 12c6.6 0 12 5.6 12 12.5C55 35 46 43 32 53z" fill="#fff"/><path d="M14 33h9l3-7 5 14 4-10 2 3h13" fill="none" stroke="#c8102e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g transform="rotate(-40 46 46)"><rect x="34" y="40" width="24" height="12" rx="6" fill="#ffd6e0" stroke="#04140d" stroke-width="2.5"/><path d="M46 40h6a6 6 0 0 1 0 12h-6z" fill="#04140d"/></g></svg>ICU drug calculator</h1><p><span class="intro">Dose → ml/hr, or the pump's ml/hr → dose. Type in either box. </span><a href="#bolus" style="color:#04140d;font-weight:800">Weight-based bolus ↓</a> · <a href="#adult" style="color:#04140d;font-weight:800">Adult standard doses ↓</a></p></div>
+  <div class="wt"><label for="wt">Patient weight</label><div><input id="wt" type="number" inputmode="decimal" step="any" min="0" placeholder="0"><span>kg</span></div></div>
+</div></header>
+
+<style>
+.calc{padding:20px 0}
+.cg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 5.2em auto minmax(0,1fr) auto;gap:8px;align-items:center}
+.row span{font-weight:600}
+.f{margin-bottom:14px}
+.cr{font-size:14px;color:var(--mut);margin-top:6px}
+.res{background:var(--pk);border:2px solid var(--line);border-radius:10px;padding:16px}
+.big{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.big input{font-size:30px;font-weight:800;padding:6px 10px;min-height:58px}
+.big .u{font-size:14px;font-weight:600;margin-top:4px}
+.big .bd{border-color:var(--em)}
+.st{display:inline-block;margin-top:14px;padding:4px 10px;border-radius:99px;font-weight:600;font-size:14px;border:2px solid currentColor}
+.ok{color:var(--emd)}.lo,.hiu{color:var(--warn)}.hi{color:var(--bad)}
+.info{margin:12px 0 0;padding:0;list-style:none;font-size:15px}
+.info li{padding:6px 0;border-top:1px solid color-mix(in srgb,var(--line) 30%,transparent)}
+.info b{font-weight:600}
+.act{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+@media(max-width:760px){.cg{grid-template-columns:1fr}}
+@media(max-width:420px){.row{gap:6px}.row select{padding-inline:6px}}
+</style>
+<section class="calc"><div class="w cg">
+  <div>
+    <div class="f"><label for="drug">Drug</label><select id="drug"></select></div>
+    <div class="f"><label>Syringe / bag concentration</label>
+      <div class="row">
+        <input id="amt" type="number" inputmode="decimal" step="any" aria-label="Drug amount">
+        <select id="au" aria-label="Amount unit"></select>
+        <span>in</span>
+        <input id="vol" type="number" inputmode="decimal" step="any" aria-label="Volume in ml">
+        <span>ml</span>
+      </div>
+      <div class="cr" id="conc"></div>
+    </div>
+    <div class="f"><label for="du">Dose unit</label><select id="du"></select></div>
+    <p class="cr" id="note"></p>
+  </div>
+  <div class="res">
+    <div class="big">
+      <div><label for="dose">Dose</label><input id="dose" type="number" inputmode="decimal" step="any"><div class="u" id="duL"></div></div>
+      <div><label for="rate">Pump rate</label><input id="rate" class="bd" type="number" inputmode="decimal" step="any"><div class="u">ml/hr</div></div>
+    </div>
+    <div id="st"></div>
+    <ul class="info" id="info"></ul>
+    <div class="act"><button id="add">Add to running infusions</button><button class="ghost" id="clr">Clear</button></div>
+  </div>
+</div></section>
+
+<style>
+.band{padding:22px 0;border-top:2px solid var(--line)}
+.tt td:nth-child(2),.tt th:nth-child(2){text-align:right;font-weight:600}
+.tt tr.cur td{background:var(--pk)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+.cap{font-size:14px;color:var(--mut);margin:-6px 0 10px}
+</style>
+<section class="band"><div class="w two">
+  <div>
+    <h2>Titration table</h2>
+    <p class="cap" id="ttc"></p>
+    <table class="tt"><thead><tr><th id="tth">Dose</th><th>ml/hr</th></tr></thead><tbody id="tt"></tbody></table>
+  </div>
+  <div>
+    <h2>Make a weight-based syringe</h2>
+    <p class="cap">Choose what 1 ml/hr should deliver; get the amount to add to the volume above.</p>
+    <div class="f"><label for="bt">1 ml/hr should equal</label>
+      <div class="row" style="grid-template-columns:minmax(0,1fr) auto"><input id="bt" type="number" inputmode="decimal" step="any"><span id="btu"></span></div></div>
+    <div class="res" style="padding:12px"><div id="bout" style="font-size:18px;font-weight:600"></div>
+    <div class="act"><button id="bapply">Use this concentration</button></div></div>
+  </div>
+</div></section>
+
+<style>
+.bd2 td{vertical-align:middle}
+.bd2 input{width:90px;min-height:40px;padding:6px 8px;font-weight:800}
+.bd2 .nm{font-weight:600;background:none;border:0;color:var(--ink);padding:0;min-height:0;text-align:left;text-decoration:underline;text-underline-offset:3px}
+.bd2 .x{background:none;color:var(--ink);border:2px solid var(--line);min-height:40px;width:40px;padding:0}
+.bd2 .sm{font-size:13px;color:var(--mut)}
+.tot{display:flex;gap:24px;flex-wrap:wrap;margin-top:12px;font-size:15px}
+.tot b{font-size:26px;font-weight:800;display:block}
+.empty{color:var(--mut);padding:14px 0}
+</style>
+<section class="band"><div class="w">
+  <h2>Running infusions</h2>
+  <p class="cap">Edit ml/hr from the pumps to read back each dose. Doses update with weight.</p>
+  <div class="scroll"><table class="bd2"><thead><tr><th>Drug · concentration</th><th>ml/hr</th><th>Dose</th><th></th></tr></thead><tbody id="bdb"></tbody></table></div>
+  <div class="tot" id="tot"></div>
+</div></section>
+
+<style>
+.bol{background:var(--pk);border-top:2px solid var(--line);padding:24px 0}
+.bol .res{background:var(--bg)}
+.bol h2{font-size:clamp(26px,5vw,36px)}
+.bo{font-size:34px;font-weight:800;line-height:1.1}
+.bo small{font-size:15px;font-weight:600}
+.cap2{display:inline-block;margin-top:6px;font-size:13px;font-weight:600;color:var(--warn)}
+.gt td:nth-child(n+2),.gt th:nth-child(n+2){text-align:right}
+.gt td:first-child{font-weight:600}
+.gt .sm{font-size:13px;color:var(--mut);font-weight:400}
+</style>
+<section class="bol" id="bolus"><div class="w">
+  <h2>Bolus &amp; intermittent doses</h2>
+  <p class="cap">Antiarrhythmics, resuscitation, CPB, sedation and antibiotics. Uses the weight at the top; adult caps apply automatically.</p>
+  <div class="cg">
+    <div>
+      <div class="f"><label for="bd">Drug</label><select id="bd"></select></div>
+      <div class="row" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+        <div class="f"><label for="bpk" id="bpkl">Dose per kg</label><input id="bpk" type="number" inputmode="decimal" step="any"></div>
+        <div class="f"><label for="bst" id="bstl">Stock</label><input id="bst" type="number" inputmode="decimal" step="any"></div>
+      </div>
+      <p class="cr" id="bnt"></p>
+    </div>
+    <div class="res">
+      <div class="big">
+        <div><label>Dose</label><div class="bo" id="bdo">—</div><span id="bcap"></span></div>
+        <div><label>Draw up</label><div class="bo" id="bvo">—</div></div>
+      </div>
+      <ul class="info" id="binf"></ul>
+    </div>
+  </div>
+  <h2 style="font-size:22px;margin-top:24px" id="gth">Whole group at this weight</h2>
+  <p class="cap">Default dose per kg and default stock, after caps.</p>
+  <div class="scroll"><table class="gt"><thead><tr><th>Drug</th><th>Dose</th><th>Volume</th></tr></thead><tbody id="gtb"></tbody></table></div>
+</div></section>
+
+<style>
+.adl{padding:24px 0;border-top:2px solid var(--line)}
+.adl h2{font-size:clamp(26px,5vw,36px)}
+.flt{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px;margin-bottom:14px}
+@media(max-width:560px){.flt{grid-template-columns:1fr}}
+.ag{margin:18px 0 6px;font-size:14px;font-weight:800;background:var(--em);color:#04140d;display:inline-block;padding:3px 10px;border-radius:4px}
+.ar{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1.6fr);gap:4px 16px;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 35%,transparent)}
+.ar .an{font-weight:800}
+.ar .ad{font-weight:600}
+.ar .av{font-size:13px;color:var(--mut);font-weight:400}
+.ar .af{font-size:15px}
+.ar .ax{font-size:13px;color:var(--mut)}
+@media(max-width:700px){.ar{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="adl" id="adult"><div class="w">
+  <h2>Adult standard doses</h2>
+  <p class="cap">Fixed adult doses, assuming normal renal and hepatic function and a patient of average size. Volume is from the stock strength shown.</p>
+  <div class="flt"><input id="aq" type="search" placeholder="Search drug, e.g. meropenem" aria-label="Search adult doses"><select id="ag" aria-label="Group"></select></div>
+  <div id="al"></div>
+</div></section>
+
+<style>
+footer{background:var(--ink);color:var(--bg);padding:18px 0 28px;font-size:14px}
+footer p{margin:0 0 6px;max-width:75ch}
+</style>
+<footer><div class="w">
+  <p><b>Check before giving.</b> Ranges are typical adult/paediatric cardiac-ICU values and the default dilutions are common examples, not your unit's protocol. Verify concentration, units and dose against your institutional protocol, pharmacy and the product insert; amber means outside the usual range, red means above the usual maximum.</p>
+  <p>Antibiotic doses assume normal renal function and children/adults beyond the neonatal period; adjust for renal or hepatic impairment, neonatal age, and drug levels (vancomycin, aminoglycosides).</p>
+  <p>Weight and the running list are saved only in this browser.</p>
+</div></footer>
+
+<script>
+{
+// n name, g group, a amount, au amount unit, v ml, du default dose unit, r usual range [lo,hi] in du, m max in du, ld loading dose, nt note
+const D=[
+{g:'Inotropes & vasopressors',n:'Adrenaline (epinephrine)',a:4,au:'mg',v:50,du:'mcg/kg/min',r:[0.01,0.3],m:1,nt:'Paeds: 0.3 × wt (kg) mg in 50 ml → 1 ml/hr = 0.1 mcg/kg/min.'},
+{g:'Inotropes & vasopressors',n:'Noradrenaline (norepinephrine)',a:4,au:'mg',v:50,du:'mcg/kg/min',r:[0.01,0.3],m:1,nt:'Central line.'},
+{g:'Inotropes & vasopressors',n:'Dopamine',a:200,au:'mg',v:50,du:'mcg/kg/min',r:[2,10],m:20,nt:'Rule of 6: 6 × wt mg in 100 ml → 1 ml/hr = 1 mcg/kg/min.'},
+{g:'Inotropes & vasopressors',n:'Dobutamine',a:250,au:'mg',v:50,du:'mcg/kg/min',r:[2.5,10],m:20,nt:''},
+{g:'Inotropes & vasopressors',n:'Milrinone',a:10,au:'mg',v:50,du:'mcg/kg/min',r:[0.25,0.75],m:0.75,ld:[50,'mcg','/kg over 10 min (often omitted if hypotensive)'],nt:'Reduce in renal impairment.'},
+{g:'Inotropes & vasopressors',n:'Levosimendan',a:12.5,au:'mg',v:250,du:'mcg/kg/min',r:[0.05,0.2],m:0.2,ld:[6,'mcg','/kg over 10 min (6–12; often omitted)'],nt:'Usually run for 24 h.'},
+{g:'Inotropes & vasopressors',n:'Vasopressin',a:20,au:'U',v:50,du:'U/min',r:[0.01,0.04],m:0.06,nt:'Paeds: 0.3–2 mU/kg/min (switch dose unit).'},
+{g:'Inotropes & vasopressors',n:'Isoprenaline (isoproterenol)',a:1,au:'mg',v:50,du:'mcg/kg/min',r:[0.01,0.1],m:0.2,nt:'Adult often 1–10 mcg/min.'},
+{g:'Inotropes & vasopressors',n:'Phenylephrine',a:10,au:'mg',v:50,du:'mcg/kg/min',r:[0.1,3],nt:''},
+{g:'Vasodilators & antihypertensives',n:'Nitroglycerin (GTN)',a:50,au:'mg',v:50,du:'mcg/kg/min',r:[0.25,5],nt:'Adult often 10–200 mcg/min. Non-PVC tubing.'},
+{g:'Vasodilators & antihypertensives',n:'Sodium nitroprusside',a:50,au:'mg',v:50,du:'mcg/kg/min',r:[0.3,3],m:8,nt:'Protect from light. Watch cyanide/thiocyanate at high dose or prolonged use.'},
+{g:'Vasodilators & antihypertensives',n:'Esmolol',a:500,au:'mg',v:50,du:'mcg/kg/min',r:[50,300],m:500,ld:[500,'mcg','/kg over 1 min']},
+{g:'Vasodilators & antihypertensives',n:'Labetalol',a:250,au:'mg',v:50,du:'mg/min',r:[0.5,2],nt:'Paeds: 0.25–3 mg/kg/hr.'},
+{g:'Vasodilators & antihypertensives',n:'Nicardipine',a:10,au:'mg',v:50,du:'mg/hr',r:[2.5,15],m:15,nt:'Paeds: 0.5–3 mcg/kg/min.'},
+{g:'Vasodilators & antihypertensives',n:'Diltiazem',a:50,au:'mg',v:50,du:'mg/hr',r:[5,15],m:15},
+{g:'Antiarrhythmics',n:'Amiodarone',a:300,au:'mg',v:50,du:'mg/min',r:[0.5,1],m:1,ld:[5,'mg','/kg over 20–60 min'],nt:'Adult: 1 mg/min × 6 h then 0.5 mg/min. Paeds: 5–15 mcg/kg/min. Central line preferred.'},
+{g:'Antiarrhythmics',n:'Lignocaine (lidocaine)',a:1000,au:'mg',v:50,du:'mg/min',r:[1,4],m:4,ld:[1,'mg','/kg IV bolus'],nt:'Paeds: 20–50 mcg/kg/min.'},
+{g:'Sedation & analgesia',n:'Morphine',a:50,au:'mg',v:50,du:'mcg/kg/hr',r:[10,40],m:60},
+{g:'Sedation & analgesia',n:'Fentanyl',a:500,au:'mcg',v:50,du:'mcg/kg/hr',r:[0.5,3],m:5},
+{g:'Sedation & analgesia',n:'Midazolam',a:50,au:'mg',v:50,du:'mg/kg/hr',r:[0.02,0.1],m:0.2},
+{g:'Sedation & analgesia',n:'Dexmedetomidine',a:200,au:'mcg',v:50,du:'mcg/kg/hr',r:[0.2,0.7],m:1.4,nt:'Bradycardia/hypotension; load usually avoided post-cardiac surgery.'},
+{g:'Sedation & analgesia',n:'Propofol 1%',a:500,au:'mg',v:50,du:'mg/kg/hr',r:[0.5,4],m:4,nt:'Avoid >4 mg/kg/hr for >48 h (PRIS); avoid prolonged use in children.'},
+{g:'Sedation & analgesia',n:'Ketamine',a:500,au:'mg',v:50,du:'mg/kg/hr',r:[0.1,1],m:2},
+{g:'Neuromuscular blockers',n:'Atracurium',a:250,au:'mg',v:50,du:'mcg/kg/min',r:[4,12]},
+{g:'Neuromuscular blockers',n:'Cisatracurium',a:100,au:'mg',v:50,du:'mcg/kg/min',r:[1,3]},
+{g:'Neuromuscular blockers',n:'Vecuronium',a:50,au:'mg',v:50,du:'mcg/kg/min',r:[0.8,1.7]},
+{g:'Anticoagulation & haemostasis',n:'Heparin (UFH)',a:25000,au:'U',v:50,du:'U/kg/hr',r:[10,20],m:28,nt:'Titrate to aPTT / ACT / anti-Xa per protocol. Infants often 20–28 U/kg/hr.'},
+{g:'Anticoagulation & haemostasis',n:'Bivalirudin',a:250,au:'mg',v:50,du:'mg/kg/hr',r:[0.025,0.2],nt:'HIT: titrate to aPTT; reduce in renal impairment.'},
+{g:'Anticoagulation & haemostasis',n:'Tranexamic acid',a:1000,au:'mg',v:50,du:'mg/kg/hr',r:[1,16],m:16,nt:'Reduce in renal impairment; high doses linked to seizures.'},
+{g:'Metabolic, renal & other',n:'Insulin (regular)',a:50,au:'U',v:50,du:'U/hr',r:[0.5,10],nt:'Per glucose protocol. Paeds: 0.02–0.1 U/kg/hr.'},
+{g:'Metabolic, renal & other',n:'Furosemide',a:100,au:'mg',v:50,du:'mg/kg/hr',r:[0.1,0.4],m:1},
+{g:'Metabolic, renal & other',n:'Potassium chloride',a:20,au:'mmol',v:50,du:'mmol/kg/hr',r:[0.1,0.3],m:0.5,nt:'Central line, monitored; recheck K⁺ frequently. Adult max usually 20 mmol/hr.'},
+{g:'Metabolic, renal & other',n:'Calcium chloride 10%',a:1000,au:'mg',v:50,du:'mg/kg/hr',r:[10,20],nt:'Central line only.'},
+{g:'Metabolic, renal & other',n:'Octreotide',a:500,au:'mcg',v:50,du:'mcg/kg/hr',r:[1,4],m:10,nt:'Used for chylothorax.'},
+{g:'Neonatal',n:'Alprostadil (PGE1)',a:500,au:'mcg',v:50,du:'mcg/kg/min',r:[0.01,0.05],m:0.1,nt:'Apnoea, fever, hypotension. Start 0.05–0.1 to open; maintain at the lowest effective dose.'},
+{g:'Other',n:'Custom drug',a:100,au:'mg',v:50,du:'mcg/kg/min'}
+];
+const AF={ng:.001,mcg:1,mg:1000,g:1e6,mU:.001,U:1,mmol:1};
+const FAM={mcg:'m',mg:'m',g:'m',U:'u',mmol:'x'};
+const AU={m:['mg','mcg','g'],u:['U'],x:['mmol']};
+const DU={m:['mcg/kg/min','mcg/kg/hr','mg/kg/hr','mcg/min','mcg/hr','mg/min','mg/hr'],u:['U/kg/hr','U/hr','U/min','mU/kg/min','mU/kg/hr'],x:['mmol/kg/hr','mmol/hr']};
+const $=id=>document.getElementById(id);
+const pu=du=>{const p=du.split('/');const kg=p[1]==='kg';return{a:p[0],kg,t:kg?p[2]:p[1]}};
+const toB=(x,du,w)=>{const u=pu(du);return x*AF[u.a]*(u.kg?w:1)/(u.t==='hr'?60:1)};
+const fromB=(b,du,w)=>{const u=pu(du);return b*(u.t==='hr'?60:1)/(u.kg?w:1)/AF[u.a]};
+const fmt=x=>{if(!isFinite(x))return'—';const a=Math.abs(x);let s=a>=100?x.toFixed(0):a>=10?x.toFixed(1):a>=1?x.toFixed(2):a>=0.1?x.toFixed(3):x.toPrecision(2);return String(parseFloat(s))};
+const fr=x=>!isFinite(x)?'—':String(parseFloat(x>=10?x.toFixed(1):x.toFixed(2)));
+const sig=(x,n)=>x?parseFloat(x.toPrecision(n)):0;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let S={i:0,a:4,au:'mg',v:50,du:'mcg/kg/min',last:'dose'},W=0,B=[];
+try{const s=JSON.parse(localStorage.getItem('ctvsInf1')||'{}');W=+s.w||0;B=Array.isArray(s.b)?s.b:[]}catch(e){}
+const save=()=>{try{localStorage.setItem('ctvsInf1',JSON.stringify({w:W,b:B}))}catch(e){}};
+
+// drug select
+const groups=[...new Set(D.map(d=>d.g))];
+$('drug').innerHTML=groups.map(g=>`<optgroup label="${g}">`+D.map((d,i)=>d.g===g?`<option value="${i}">${d.n}</option>`:'').join('')+'</optgroup>').join('');
+if(W)$('wt').value=W;
+
+const conc=(a,au,v)=>a*AF[au]/v; // base units per ml
+const needW=du=>pu(du).kg;
+function rangeIn(d,du,w){if(!d.r)return null;const c=x=>fromB(toB(x,d.du,w||1),du,w||1);
+  const mix=needW(d.du)!==needW(du);if(mix&&!w)return null;return{lo:c(d.r[0]),hi:c(d.r[1]),m:d.m!=null?c(d.m):null}}
+function status(val,d,du,w){const R=rangeIn(d,du,w);if(!R||!isFinite(val)||val<=0)return null;
+  const e=1e-9;if(R.m!=null&&val>R.m*(1+e))return['hi','Above usual maximum'];if(val>R.hi*(1+e))return['hiu','Above usual range'];if(val<R.lo*(1-e))return['lo','Below usual range'];return['ok','Within usual range']}
+
+function fillUnits(){const f=FAM[S.au]||'m';$('au').innerHTML=AU[f].map(u=>`<option${u===S.au?' selected':''}>${u}</option>`).join('');
+  $('du').innerHTML=DU[f].map(u=>`<option${u===S.du?' selected':''}>${u}</option>`).join('')}
+function loadDrug(i,keep){const d=D[i];S={i,a:keep?keep.a:d.a,au:keep?keep.au:d.au,v:keep?keep.v:d.v,du:keep?keep.du:d.du,last:'dose'};
+  $('drug').value=i;$('amt').value=S.a;$('vol').value=S.v;fillUnits();
+  const R=rangeIn(d,S.du,W);$('dose').value=keep&&keep.rate!=null?'':(R?sig(R.lo,3):'');$('rate').value='';
+  if(keep&&keep.rate!=null){$('rate').value=keep.rate;S.last='rate'}
+  $('bt').value=defB();calc()}
+function defB(){const d=D[S.i];const R=rangeIn(d,S.du,W);if(!R)return'';const t=R.hi/3;const L=[.001,.002,.005,.01,.02,.05,.1,.2,.5,1,2,5,10,20,50,100,200,500];let b=L[0];for(const x of L)if(x<=t)b=x;return b}
+
+function calc(){const d=D[S.i],w=W,c=conc(S.a,S.au,S.v),du=S.du,wOK=!needW(du)||w>0;
+  $('conc').textContent=c>0?`= ${fmt(c/AF[S.au])} ${S.au}/ml`+(FAM[S.au]==='m'?` (${fmt(c)} mcg/ml)`:FAM[S.au]==='u'?` (${fmt(c*1000)} mU/ml)`:''):'Enter amount and volume';
+  $('duL').textContent=du;$('btu').textContent=du;$('tth').textContent='Dose ('+du+')';
+  $('note').textContent=d.nt||'';
+  let dose=+$('dose').value,rate=+$('rate').value;
+  if(c>0&&wOK){if(S.last==='dose'){rate=toB(dose,du,w)*60/c;$('rate').value=$('dose').value===''?'':fr(rate)}
+    else{dose=fromB(rate*c/60,du,w);$('dose').value=$('rate').value===''?'':fmt(dose)}}
+  const st=status(+$('dose').value,d,du,w);
+  $('st').innerHTML=!wOK?'<span class="st hiu">Enter patient weight</span>':st?`<span class="st ${st[0]}">${st[1]}</span>`:'';
+  const R=rangeIn(d,du,w),I=[];
+  if(R)I.push(`<li><b>Usual range:</b> ${fmt(R.lo)}–${fmt(R.hi)} ${du}${R.m!=null&&R.m>R.hi*1.0001?` · max ${fmt(R.m)}`:''}</li>`);
+  if(c>0&&wOK)I.push(`<li><b>1 ml/hr =</b> ${fmt(fromB(c/60,du,w))} ${du}</li>`);
+  if(c>0&&+$('rate').value>0)I.push(`<li><b>Syringe lasts:</b> ${fmt(S.v/+$('rate').value)} hr · ${fr(+$('rate').value*24)} ml/24 hr</li>`);
+  if(d.ld&&w>0&&c>0){const tot=d.ld[0]*w*AF[d.ld[1]];I.push(`<li><b>Loading:</b> ${d.ld[0]} ${d.ld[1]}${d.ld[2]} = ${fmt(tot/AF[d.ld[1]])} ${d.ld[1]} = ${fr(tot/c)} ml of this syringe</li>`)}
+  $('info').innerHTML=I.join('');
+  titr(d,c,w,wOK);build(c,w,wOK)}
+
+function titr(d,c,w,wOK){const R=rangeIn(d,S.du,w);const tb=$('tt');
+  if(!R||!(c>0)||!wOK){tb.innerHTML='';$('ttc').textContent=wOK?'Set a concentration to see rates.':'Enter weight to see rates.';return}
+  const top=R.m!=null?Math.max(R.m,R.hi):R.hi;let v=[];for(let k=0;k<8;k++)v.push(sig(R.lo+(top-R.lo)*k/7,2));v=[...new Set(v)];
+  const cur=+$('dose').value;
+  $('ttc').textContent=`${D[S.i].n}, ${fmt(S.a)} ${S.au} in ${fmt(S.v)} ml${needW(S.du)?`, ${w} kg`:''}`;
+  tb.innerHTML=v.map(x=>{const s=status(x,d,S.du,w);return`<tr${Math.abs(x-cur)<1e-9?' class="cur"':''}><td class="${s?s[0]:''}">${fmt(x)}</td><td>${fr(toB(x,S.du,w)*60/c)}</td></tr>`}).join('')}
+
+function build(c,w,wOK){const t=+$('bt').value;if(!(t>0)||!wOK){$('bout').textContent=wOK?'Enter a target.':'Enter weight first.';return}
+  const need=toB(t,S.du,w)*60*S.v/AF[S.au];$('bout').textContent=`Add ${fmt(need)} ${S.au} to ${fmt(S.v)} ml`;S.bn=need}
+
+function board(){const tb=$('bdb');
+  if(!B.length){tb.innerHTML='<tr><td colspan="4" class="empty">Nothing added yet. Use "Add to running infusions" above.</td></tr>';$('tot').innerHTML='';return}
+  let tot=0;
+  tb.innerHTML=B.map((b,k)=>{const d=D[b.i]||D[D.length-1];const c=conc(b.a,b.au,b.v);const r=+b.rate||0;tot+=r;
+    const ok=!needW(b.du)||W>0;const dose=ok?fromB(r*c/60,b.du,W):NaN;const s=status(dose,d,b.du,W);
+    return`<tr><td><button class="nm" data-l="${k}">${esc(b.name||d.n)}</button><div class="sm">${fmt(b.a)} ${esc(b.au)} / ${fmt(b.v)} ml</div></td>
+    <td><input type="number" inputmode="decimal" step="any" data-r="${k}" value="${esc(b.rate)}" aria-label="ml/hr"></td>
+    <td class="${s?s[0]:''}"><b>${ok?fmt(dose):'needs wt'}</b> <span class="sm">${esc(b.du)}</span></td>
+    <td><button class="x" data-x="${k}" aria-label="Remove">×</button></td></tr>`}).join('');
+  $('tot').innerHTML=`<div>Total infusion rate<b>${fr(tot)} ml/hr</b></div><div>Over 24 hours<b>${fr(tot*24)} ml</b></div>`+(W>0?`<div>Per kg<b>${fr(tot/W)} ml/kg/hr</b></div>`:'')}
+
+// events
+$('wt').addEventListener('input',e=>{W=+e.target.value||0;save();calc();board()});
+$('drug').addEventListener('change',e=>loadDrug(+e.target.value));
+$('amt').addEventListener('input',e=>{S.a=+e.target.value;calc()});
+$('vol').addEventListener('input',e=>{S.v=+e.target.value;calc()});
+$('au').addEventListener('change',e=>{S.au=e.target.value;calc()});
+$('du').addEventListener('change',e=>{const old=S.du,x=+$('dose').value;S.du=e.target.value;
+  if(S.last==='dose'&&x&&(!needW(old)&&!needW(S.du)||W>0))$('dose').value=fmt(fromB(toB(x,old,W),S.du,W));$('bt').value=defB();calc()});
+$('dose').addEventListener('input',()=>{S.last='dose';calc()});
+$('rate').addEventListener('input',()=>{S.last='rate';calc()});
+$('bt').addEventListener('input',calc);
+$('bapply').addEventListener('click',()=>{if(S.bn>0){S.a=sig(S.bn,3);$('amt').value=S.a;S.last='dose';calc()}});
+$('clr').addEventListener('click',()=>{$('dose').value='';$('rate').value='';calc()});
+$('add').addEventListener('click',()=>{const r=+$('rate').value;if(!(r>0))return;
+  B.push({i:S.i,name:S.i===D.length-1?'Custom drug':D[S.i].n,a:S.a,au:S.au,v:S.v,du:S.du,rate:fr(r)});save();board()});
+$('bdb').addEventListener('input',e=>{const k=e.target.dataset.r;if(k==null)return;B[k].rate=e.target.value;save();
+  const b=B[k],d=D[b.i]||D[D.length-1],c=conc(b.a,b.au,b.v),ok=!needW(b.du)||W>0,dose=ok?fromB((+b.rate||0)*c/60,b.du,W):NaN,s=status(dose,d,b.du,W);
+  const td=e.target.closest('tr').cells[2];td.className=s?s[0]:'';td.querySelector('b').textContent=ok?fmt(dose):'needs wt';
+  let t=0;B.forEach(x=>t+=+x.rate||0);$('tot').innerHTML=`<div>Total infusion rate<b>${fr(t)} ml/hr</b></div><div>Over 24 hours<b>${fr(t*24)} ml</b></div>`+(W>0?`<div>Per kg<b>${fr(t/W)} ml/kg/hr</b></div>`:'')});
+$('bdb').addEventListener('click',e=>{const x=e.target.dataset.x,l=e.target.dataset.l;
+  if(x!=null){B.splice(+x,1);save();board()}
+  if(l!=null){const b=B[+l];loadDrug(b.i,{a:b.a,au:b.au,v:b.v,du:b.du,rate:b.rate});window.scrollTo({top:0,behavior:'smooth'})}});
+
+// ---- bolus / intermittent ----
+// u unit, r [lo,hi] per kg, c cap (number, or [child,adult] with adult at >=40 kg), s stock per ml, f frequency, x doses/day, nt note
+const BD=[
+{g:'Antiarrhythmics',n:'Adenosine – 1st dose',u:'mg',r:[0.1,0.1],c:6,s:3,f:'Rapid push + flush via proximal line',nt:'Have defibrillator ready.'},
+{g:'Antiarrhythmics',n:'Adenosine – 2nd dose',u:'mg',r:[0.2,0.2],c:12,s:3,f:'Rapid push + flush if no response'},
+{g:'Antiarrhythmics',n:'Amiodarone – load',u:'mg',r:[5,5],c:300,s:50,f:'Over 20–60 min if perfusing; push in pulseless VF/VT',nt:'May repeat to 15 mg/kg/day. Adult arrest: 300 mg then 150 mg.'},
+{g:'Antiarrhythmics',n:'Lignocaine (lidocaine)',u:'mg',r:[1,1.5],c:100,s:20,f:'IV over 1–2 min; may repeat 0.5–0.75 mg/kg',nt:'Stock 2% = 20 mg/ml.'},
+{g:'Antiarrhythmics',n:'Esmolol – load',u:'mg',r:[0.5,0.5],s:10,f:'Over 1 min, then infusion',nt:'0.5 mg/kg = 500 mcg/kg.'},
+{g:'Antiarrhythmics',n:'Metoprolol',u:'mg',r:[0.1,0.1],c:5,s:1,f:'Slow IV; adult may repeat q5 min to 15 mg'},
+{g:'Antiarrhythmics',n:'Procainamide – load',u:'mg',r:[15,15],c:1000,s:100,f:'Over 30–60 min',nt:'Stop if hypotension or QRS widens >50%. Avoid with amiodarone.'},
+{g:'Antiarrhythmics',n:'Diltiazem',u:'mg',r:[0.25,0.35],s:5,f:'Over 2 min; 0.35 mg/kg after 15 min if needed'},
+{g:'Antiarrhythmics',n:'Verapamil',u:'mg',r:[0.1,0.1],c:5,s:2.5,f:'Over 2 min',nt:'Avoid in infants <1 yr, with β-blockers, or in poor LV function.'},
+{g:'Antiarrhythmics',n:'Magnesium sulphate',u:'mg',r:[25,50],c:2000,s:500,f:'Over 10–20 min (push in torsades arrest)',nt:'50% = 500 mg/ml; dilute before giving.'},
+{g:'Antiarrhythmics',n:'Atropine',u:'mg',r:[0.02,0.02],c:[0.5,1],s:0.6,f:'IV push; may repeat once',nt:'Indian ampoule 0.6 mg/ml.'},
+{g:'Resuscitation',n:'Adrenaline – cardiac arrest',u:'mg',r:[0.01,0.01],c:1,s:0.1,f:'q3–5 min',nt:'1:10,000 = 0.1 mg/ml → 0.1 ml/kg.'},
+{g:'Resuscitation',n:'Calcium chloride 10%',u:'mg',r:[10,20],c:1000,s:100,f:'Slow IV, central line preferred'},
+{g:'Resuscitation',n:'Calcium gluconate 10%',u:'mg',r:[60,100],c:3000,s:100,f:'Slow IV over 5–10 min'},
+{g:'Resuscitation',n:'Sodium bicarbonate 8.4%',u:'mEq',r:[1,1],c:50,s:1,f:'Slow IV; guided by ABG',nt:'Dilute 1:1 (4.2%) in neonates and infants.'},
+{g:'Resuscitation',n:'Methylene blue 1%',u:'mg',r:[1,2],s:10,f:'Over 20–30 min (vasoplegia)',nt:'Avoid with serotonergic drugs and in G6PD deficiency.'},
+{g:'CPB & haemostasis',n:'Heparin – full CPB',u:'U',r:[300,400],s:5000,f:'Before cannulation; target ACT >480 s'},
+{g:'CPB & haemostasis',n:'Heparin – vascular clamping',u:'U',r:[70,100],s:5000,f:'Before cross-clamp; redose by ACT'},
+{g:'CPB & haemostasis',n:'Tranexamic acid – load',u:'mg',r:[10,30],s:100,f:'Over 15–20 min, then infusion'},
+{g:'Analgesia & sedation',n:'Paracetamol IV',u:'mg',r:[15,15],c:1000,s:10,f:'q6h',x:4,nt:'<10 kg: 7.5–10 mg/kg. Max 60 mg/kg/day (4 g adult).'},
+{g:'Analgesia & sedation',n:'Morphine',u:'mg',r:[0.05,0.1],s:1,f:'Slow IV, q2–4h PRN',nt:'Stock shown after dilution to 1 mg/ml.'},
+{g:'Analgesia & sedation',n:'Fentanyl',u:'mcg',r:[1,2],s:50,f:'Slow IV, PRN'},
+{g:'Analgesia & sedation',n:'Midazolam',u:'mg',r:[0.05,0.1],s:1,f:'Slow IV, PRN',nt:'Stock shown after dilution to 1 mg/ml.'},
+{g:'Analgesia & sedation',n:'Ketamine',u:'mg',r:[1,2],s:50,f:'Slow IV'},
+{g:'Analgesia & sedation',n:'Rocuronium',u:'mg',r:[0.6,1.2],s:10,f:'IV; 1.2 mg/kg for rapid sequence'},
+{g:'Analgesia & sedation',n:'Vecuronium',u:'mg',r:[0.1,0.1],s:1,f:'IV',nt:'10 mg vial in 10 ml.'},
+{g:'Analgesia & sedation',n:'Furosemide',u:'mg',r:[0.5,1],s:10,f:'q6–12h',nt:'Adult often 20–40 mg; higher if already on loop diuretics.'},
+{g:'Antibiotics & antifungals',n:'Cefazolin – prophylaxis',u:'mg',r:[30,30],c:2000,s:100,f:'Within 60 min of incision; redose q4h intra-op & after CPB; then q8h ≤48 h',x:3,nt:'3 g if ≥120 kg.'},
+{g:'Antibiotics & antifungals',n:'Cefuroxime – prophylaxis',u:'mg',r:[50,50],c:1500,s:100,f:'Within 60 min of incision; redose q4h intra-op; then q8h ≤48 h',x:3},
+{g:'Antibiotics & antifungals',n:'Vancomycin',u:'mg',r:[15,15],c:2000,s:50,f:'Prophylaxis: start 60–120 min pre-incision. Treatment: q6h paeds, q8–12h adult, by levels',nt:'Dilute to ≤5 mg/ml; infuse over ≥60 min (red-man).'},
+{g:'Antibiotics & antifungals',n:'Teicoplanin',u:'mg',r:[10,10],s:133,f:'Load q12h × 3 doses, then 6–10 mg/kg q24h',nt:'400 mg vial in 3 ml.'},
+{g:'Antibiotics & antifungals',n:'Linezolid',u:'mg',r:[10,10],c:600,s:2,f:'q8h <12 yr; 600 mg q12h ≥12 yr',x:3},
+{g:'Antibiotics & antifungals',n:'Piperacillin-tazobactam',u:'mg',r:[80,100],c:4000,s:200,f:'q6–8h, over 30 min (or extended 4 h)',x:4,nt:'Dose is the piperacillin part: 4 g pip = 4.5 g vial. Stock = 4.5 g vial in 20 ml.'},
+{g:'Antibiotics & antifungals',n:'Meropenem – standard',u:'mg',r:[20,20],c:1000,s:50,f:'q8h',x:3},
+{g:'Antibiotics & antifungals',n:'Meropenem – severe / meningitis',u:'mg',r:[40,40],c:2000,s:50,f:'q8h (extended infusion option)',x:3},
+{g:'Antibiotics & antifungals',n:'Cefepime',u:'mg',r:[50,50],c:2000,s:100,f:'q8–12h',x:3},
+{g:'Antibiotics & antifungals',n:'Ceftazidime',u:'mg',r:[50,50],c:2000,s:100,f:'q8h',x:3},
+{g:'Antibiotics & antifungals',n:'Ceftriaxone',u:'mg',r:[50,50],c:2000,s:100,f:'q12–24h'},
+{g:'Antibiotics & antifungals',n:'Amikacin',u:'mg',r:[15,15],c:1500,s:50,f:'q24h; check levels',x:1,nt:'Paeds vial 100 mg/2 ml (50 mg/ml); adult 500 mg/2 ml (250 mg/ml).'},
+{g:'Antibiotics & antifungals',n:'Gentamicin',u:'mg',r:[5,7],s:40,f:'q24h; check levels',x:1,nt:'Neonates: interval by gestational/postnatal age.'},
+{g:'Antibiotics & antifungals',n:'Metronidazole',u:'mg',r:[7.5,7.5],c:500,s:5,f:'q8h',x:3},
+{g:'Antibiotics & antifungals',n:'Fluconazole',u:'mg',r:[6,12],c:800,s:2,f:'q24h (12 mg/kg loading)',x:1},
+{g:'Antibiotics & antifungals',n:'Amphotericin B liposomal',u:'mg',r:[3,5],s:4,f:'q24h over 2 h',x:1,nt:'50 mg vial in 12.5 ml.'}
+];
+const bg=[...new Set(BD.map(d=>d.g))];
+$('bd').innerHTML=bg.map(g=>`<optgroup label="${g}">`+BD.map((d,i)=>d.g===g?`<option value="${i}">${d.n}</option>`:'').join('')+'</optgroup>').join('');
+const capOf=d=>d.c==null?null:Array.isArray(d.c)?(W>=40?d.c[1]:d.c[0]):d.c;
+const bdose=(d,pk)=>{const raw=pk*W,c=capOf(d);return{raw,v:c!=null&&raw>c?c:raw,capped:c!=null&&raw>c,c}};
+let bi=0;
+function bload(i){bi=i;const d=BD[i];$('bd').value=i;$('bpk').value=d.r[0];$('bst').value=d.s;$('bpkl').textContent=`Dose (${d.u}/kg)`;$('bstl').textContent=`Stock (${d.u}/ml)`;bcalc()}
+function bcalc(){const d=BD[bi],pk=+$('bpk').value,st=+$('bst').value;$('bnt').textContent=d.nt||'';
+  if(!(W>0)){$('bdo').textContent='—';$('bvo').textContent='—';$('bcap').innerHTML='<span class="cap2">Enter weight at the top</span>';$('binf').innerHTML='';gtab();return}
+  const o=bdose(d,pk);
+  $('bdo').innerHTML=`${fmt(o.v)} <small>${d.u}</small>`;$('bvo').innerHTML=st>0?`${fr(o.v/st)} <small>ml</small>`:'—';
+  $('bcap').innerHTML=o.capped?`<span class="cap2">Capped at max ${fmt(o.c)} ${d.u} (calculated ${fmt(o.raw)})</span>`:'';
+  const I=[];const lo=Math.min(d.r[0]*W,capOf(d)??1/0),hi=Math.min(d.r[1]*W,capOf(d)??1/0);
+  I.push(`<li><b>Usual:</b> ${d.r[0]===d.r[1]?fmt(d.r[0]):fmt(d.r[0])+'–'+fmt(d.r[1])} ${d.u}/kg${d.r[0]===d.r[1]?'':` → ${fmt(lo)}–${fmt(hi)} ${d.u}`}</li>`);
+  if(o.c!=null)I.push(`<li><b>Max single dose:</b> ${fmt(o.c)} ${d.u}${Array.isArray(d.c)?(W>=40?' (adult, ≥40 kg)':' (child; adult '+d.c[1]+')'):''}</li>`);
+  I.push(`<li><b>Give:</b> ${esc(d.f)}</li>`);
+  if(d.x)I.push(`<li><b>Daily total:</b> ${fmt(o.v*d.x)} ${d.u}/day at ${d.x} doses</li>`);
+  if(pk<d.r[0]*0.999||pk>d.r[1]*1.001)I.push(`<li class="hiu"><b>Dose per kg is outside the usual ${fmt(d.r[0])}–${fmt(d.r[1])}</b></li>`);
+  $('binf').innerHTML=I.join('');gtab()}
+function gtab(){const g=BD[bi].g;$('gth').textContent=`${g} at ${W>0?W+' kg':'—'}`;
+  $('gtb').innerHTML=W>0?BD.filter(d=>d.g===g).map(d=>{const o=bdose(d,d.r[0]);return`<tr><td>${d.n}<div class="sm">${fmt(d.r[0])} ${d.u}/kg · ${fmt(d.s)} ${d.u}/ml</div></td><td>${fmt(o.v)} ${d.u}${o.capped?' <span class="sm">(max)</span>':''}</td><td>${fr(o.v/d.s)} ml</td></tr>`}).join(''):'<tr><td colspan="3" class="empty">Enter weight at the top.</td></tr>'}
+$('bd').addEventListener('change',e=>bload(+e.target.value));
+$('bpk').addEventListener('input',bcalc);$('bst').addEventListener('input',bcalc);
+$('wt').addEventListener('input',bcalc);
+
+// ---- adult standard ----
+// d dose text, q numeric dose for volume, u unit, s stock per ml, f how/when, nt note
+const AD=[
+{g:'Antiarrhythmics & rate control',n:'Adenosine',d:'6 mg → 12 mg → 12 mg',q:6,u:'mg',s:3,f:'Rapid IV push + 20 ml flush; next dose after 1–2 min',nt:'Halve to 3 mg via central line, after heart transplant or with dipyridamole.'},
+{g:'Antiarrhythmics & rate control',n:'Amiodarone (stable VT / AF)',d:'150 mg over 10 min, or 300 mg over 1 h',q:300,u:'mg',s:50,f:'Then 1 mg/min × 6 h, then 0.5 mg/min × 18 h',nt:'Max ~2.2 g/24 h. Central line preferred.'},
+{g:'Antiarrhythmics & rate control',n:'Amiodarone (VF / pulseless VT)',d:'300 mg, then 150 mg',q:300,u:'mg',s:50,f:'IV push after 3rd shock; 150 mg after 5th'},
+{g:'Antiarrhythmics & rate control',n:'Lignocaine (lidocaine)',d:'100 mg (1–1.5 mg/kg)',q:100,u:'mg',s:20,f:'IV over 2 min; repeat 50 mg; then 1–4 mg/min',nt:'Max 3 mg/kg in first hour.'},
+{g:'Antiarrhythmics & rate control',n:'Metoprolol',d:'5 mg',q:5,u:'mg',s:1,f:'IV over 2 min, q5 min, up to 15 mg',nt:'Avoid in low output state.'},
+{g:'Antiarrhythmics & rate control',n:'Diltiazem',d:'20 mg (0.25 mg/kg)',q:20,u:'mg',s:5,f:'IV over 2 min; 25 mg after 15 min if needed; then 5–15 mg/hr'},
+{g:'Antiarrhythmics & rate control',n:'Verapamil',d:'5 mg',q:5,u:'mg',s:2.5,f:'IV over 2 min; repeat 5–10 mg after 15–30 min',nt:'Avoid with β-blockers, poor LV, WPW with AF.'},
+{g:'Antiarrhythmics & rate control',n:'Digoxin (AF rate control)',d:'0.5 mg load',q:0.5,u:'mg',s:0.25,f:'IV over 10–20 min; then 0.25 mg q6h to total 1 mg',nt:'Reduce in renal impairment; check K⁺; avoid in WPW.'},
+{g:'Antiarrhythmics & rate control',n:'Magnesium sulphate',d:'2 g',q:2000,u:'mg',s:500,f:'IV over 10–15 min (push in torsades arrest)',nt:'4 ml of 50%, diluted.'},
+{g:'Antiarrhythmics & rate control',n:'Atropine',d:'1 mg',q:1,u:'mg',s:0.6,f:'IV q3–5 min, max 3 mg'},
+{g:'Resuscitation',n:'Adrenaline (cardiac arrest)',d:'1 mg',q:1,u:'mg',s:0.1,f:'IV q3–5 min',nt:'10 ml of 1:10,000. After cardiac surgery, follow CALS: smaller doses/early resternotomy.'},
+{g:'Resuscitation',n:'Phenylephrine bolus',d:'50–100 mcg',q:100,u:'mcg',s:100,f:'IV q2–5 min PRN',nt:'Stock 10 mg in 100 ml.'},
+{g:'Resuscitation',n:'Calcium chloride 10%',d:'1 g',q:1000,u:'mg',s:100,f:'Slow IV, central line preferred'},
+{g:'Resuscitation',n:'Calcium gluconate 10%',d:'1–2 g',q:1000,u:'mg',s:100,f:'IV over 5–10 min'},
+{g:'Resuscitation',n:'Sodium bicarbonate 8.4%',d:'50 mEq',q:50,u:'mEq',s:1,f:'Slow IV; guided by ABG'},
+{g:'Resuscitation',n:'Dextrose 50%',d:'25 g',q:25,u:'g',s:0.5,f:'IV for hypoglycaemia'},
+{g:'Resuscitation',n:'Insulin + dextrose (hyperkalaemia)',d:'10 U regular insulin + 25 g dextrose',f:'IV over 15–30 min; monitor glucose hourly'},
+{g:'CPB, anticoagulation & haemostasis',n:'Protamine',d:'1 mg per 100 U heparin',u:'mg',s:10,f:'Slow IV, ≤5 mg/min (max 50 mg per 10 min)',nt:'Test dose; watch for pulmonary hypertension and hypotension.'},
+{g:'CPB, anticoagulation & haemostasis',n:'Tranexamic acid',d:'1 g',q:1000,u:'mg',s:100,f:'IV over 10 min',nt:'Cardiac protocols are often weight-based; see bolus section.'},
+{g:'CPB, anticoagulation & haemostasis',n:'Vitamin K (phytonadione)',d:'10 mg',q:10,u:'mg',s:10,f:'Slow IV over 20–30 min'},
+{g:'CPB, anticoagulation & haemostasis',n:'Heparin (DVT prophylaxis)',d:'5000 U',q:5000,u:'U',s:5000,f:'SC q8–12h'},
+{g:'CPB, anticoagulation & haemostasis',n:'Enoxaparin (prophylaxis)',d:'40 mg',q:40,u:'mg',s:100,f:'SC q24h',nt:'Treatment 1 mg/kg q12h. Reduce if CrCl <30.'},
+{g:'Analgesia, sedation & supportive',n:'Paracetamol IV',d:'1 g',q:1000,u:'mg',s:10,f:'Over 15 min, q6h (max 4 g/day)',nt:'15 mg/kg if <50 kg.'},
+{g:'Analgesia, sedation & supportive',n:'Morphine',d:'2–4 mg',q:2,u:'mg',s:10,f:'Slow IV q2–4h PRN',nt:'Dilute 10 mg ampoule to 10 ml.'},
+{g:'Analgesia, sedation & supportive',n:'Fentanyl',d:'25–50 mcg',q:50,u:'mcg',s:50,f:'Slow IV PRN'},
+{g:'Analgesia, sedation & supportive',n:'Tramadol',d:'50–100 mg',q:100,u:'mg',s:50,f:'Slow IV q6–8h (max 400 mg/day)'},
+{g:'Analgesia, sedation & supportive',n:'Midazolam',d:'1–2 mg',q:1,u:'mg',s:1,f:'Slow IV PRN'},
+{g:'Analgesia, sedation & supportive',n:'Ondansetron',d:'4 mg',q:4,u:'mg',s:2,f:'IV q8h',nt:'Prolongs QT.'},
+{g:'Analgesia, sedation & supportive',n:'Metoclopramide',d:'10 mg',q:10,u:'mg',s:5,f:'IV q8h'},
+{g:'Analgesia, sedation & supportive',n:'Pantoprazole',d:'40 mg',q:40,u:'mg',s:4,f:'IV q24h (q12h for GI bleed)',nt:'40 mg vial in 10 ml.'},
+{g:'Analgesia, sedation & supportive',n:'Furosemide',d:'20–40 mg',q:40,u:'mg',s:10,f:'IV q6–12h; titrate to response'},
+{g:'Analgesia, sedation & supportive',n:'Hydrocortisone',d:'50 mg',q:50,u:'mg',s:50,f:'IV q6h (refractory vasoplegia / adrenal insufficiency)'},
+{g:'Antibiotics',n:'Cefazolin – prophylaxis',d:'2 g (3 g if ≥120 kg)',q:2000,u:'mg',s:100,f:'Within 60 min of incision; redose q4h & after CPB; then 2 g q8h ≤48 h'},
+{g:'Antibiotics',n:'Cefuroxime – prophylaxis',d:'1.5 g',q:1500,u:'mg',s:100,f:'Within 60 min of incision; redose q4h; then 750 mg–1.5 g q8h ≤48 h'},
+{g:'Antibiotics',n:'Vancomycin',d:'1 g (15–20 mg/kg)',q:1000,u:'mg',s:50,f:'q12h; prophylaxis started 60–120 min pre-incision',nt:'Dose by weight and trough/AUC; load 20–25 mg/kg in sepsis. Infuse ≥60 min per g.'},
+{g:'Antibiotics',n:'Teicoplanin',d:'400 mg (6 mg/kg)',q:400,u:'mg',s:133,f:'q12h × 3 doses, then q24h',nt:'Severe infection: 12 mg/kg.'},
+{g:'Antibiotics',n:'Linezolid',d:'600 mg',q:600,u:'mg',s:2,f:'IV over 30–120 min, q12h',nt:'Thrombocytopenia beyond 2 weeks; serotonin syndrome risk.'},
+{g:'Antibiotics',n:'Piperacillin-tazobactam',d:'4.5 g',q:4500,u:'mg',s:225,f:'q6h (q8h for milder infection); extended 4 h infusion option',nt:'Stock = 4.5 g vial in 20 ml. Reduce if CrCl <40.'},
+{g:'Antibiotics',n:'Cefoperazone-sulbactam (1:1)',d:'2 g',q:2000,u:'mg',s:100,f:'q12h; up to 4 g q12h',nt:'Max sulbactam 4 g/day. Watch INR.'},
+{g:'Antibiotics',n:'Meropenem',d:'1 g (2 g for severe / CNS)',q:1000,u:'mg',s:50,f:'q8h; extended 3 h infusion option',nt:'Reduce if CrCl <50.'},
+{g:'Antibiotics',n:'Imipenem-cilastatin',d:'500 mg',q:500,u:'mg',s:5,f:'q6h over 30–60 min',nt:'Seizure risk; reduce in renal impairment.'},
+{g:'Antibiotics',n:'Cefepime',d:'2 g',q:2000,u:'mg',s:100,f:'q8h (q12h for milder infection)',nt:'Neurotoxicity in renal impairment.'},
+{g:'Antibiotics',n:'Ceftazidime',d:'2 g',q:2000,u:'mg',s:100,f:'q8h'},
+{g:'Antibiotics',n:'Ceftriaxone',d:'1–2 g',q:2000,u:'mg',s:100,f:'q24h (2 g q12h for CNS / endocarditis)'},
+{g:'Antibiotics',n:'Amikacin',d:'15 mg/kg (≈1 g)',q:1000,u:'mg',s:250,f:'q24h',nt:'Weight-based; adjust by levels and CrCl.'},
+{g:'Antibiotics',n:'Gentamicin',d:'5–7 mg/kg (synergy: 1 mg/kg q8h)',f:'q24h; endocarditis synergy q8h',nt:'Weight-based; adjust by levels.'},
+{g:'Antibiotics',n:'Colistin (CMS)',d:'9 MIU load, then 4.5 MIU',f:'Load once, then q12h (start 12–24 h after load)',nt:'Normal renal function; reduce by CrCl. Nephro- and neurotoxic.'},
+{g:'Antibiotics',n:'Metronidazole',d:'500 mg',q:500,u:'mg',s:5,f:'IV q8h'},
+{g:'Antibiotics',n:'Clindamycin',d:'600 mg',q:600,u:'mg',s:150,f:'IV q8h, diluted, over ≥20 min'},
+{g:'Antibiotics',n:'Levofloxacin',d:'750 mg',q:750,u:'mg',s:5,f:'IV q24h over 90 min',nt:'QT prolongation.'},
+{g:'Antibiotics',n:'Ciprofloxacin',d:'400 mg',q:400,u:'mg',s:2,f:'IV q8–12h over 60 min'},
+{g:'Antibiotics',n:'Tigecycline',d:'100 mg load, then 50 mg',f:'q12h'},
+{g:'Antifungals',n:'Fluconazole',d:'800 mg load, then 400 mg',q:800,u:'mg',s:2,f:'q24h',nt:'Reduce maintenance if CrCl <50.'},
+{g:'Antifungals',n:'Caspofungin',d:'70 mg load, then 50 mg',f:'q24h over 1 h',nt:'35 mg maintenance in moderate hepatic impairment.'},
+{g:'Antifungals',n:'Voriconazole',d:'6 mg/kg q12h × 2, then 4 mg/kg',f:'q12h',nt:'Weight-based; check levels; avoid IV if CrCl <50.'},
+{g:'Antifungals',n:'Amphotericin B liposomal',d:'3–5 mg/kg',f:'q24h over 2 h',nt:'Weight-based; see bolus section.'}
+];
+const ag=[...new Set(AD.map(d=>d.g))];
+$('ag').innerHTML='<option value="">All groups</option>'+ag.map(g=>`<option>${g}</option>`).join('');
+function arender(){const q=$('aq').value.trim().toLowerCase(),gs=$('ag').value;let h='';
+  for(const g of ag){if(gs&&g!==gs)continue;const L=AD.filter(d=>d.g===g&&(!q||(d.n+' '+d.d+' '+(d.nt||'')).toLowerCase().includes(q)));if(!L.length)continue;
+    h+=`<div class="ag">${g}</div>`+L.map(d=>`<div class="ar"><div class="an">${d.n}</div><div class="ad">${d.d}${d.q&&d.s?`<div class="av">${fr(d.q/d.s)} ml of ${fmt(d.s)} ${d.u}/ml (for ${fmt(d.q)} ${d.u})</div>`:''}</div><div><div class="af">${d.f}</div>${d.nt?`<div class="ax">${d.nt}</div>`:''}</div></div>`).join('')}
+  $('al').innerHTML=h||'<p class="empty">No match.</p>'}
+$('aq').addEventListener('input',arender);$('ag').addEventListener('change',arender);
+
+loadDrug(0);board();bload(0);arender();
+}
+</script>
+<script>
+/* shared patient weight between tabs (relayed by the app shell) */
+{
+const wt=document.getElementById('wt');let quiet=false;const inApp=window.parent!==window;
+window.addEventListener('message',e=>{if(e.origin!==location.origin)return;const d=e.data;if(!d||d.type!=='ctvs-weight')return;const kg=+d.kg;if(!(kg>0)||+wt.value===kg)return;quiet=true;wt.value=kg;wt.dispatchEvent(new Event('input'));quiet=false});
+wt.addEventListener('input',()=>{if(quiet||!inApp)return;const kg=+wt.value;if(kg>0)parent.postMessage({type:'ctvs-weight-changed',kg},location.origin)});
+}
+</script>
+</body>
+</html>

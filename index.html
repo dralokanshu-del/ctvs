@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CTVS Companion</title>
+<meta name="claude:search" content="CTVS Companion is a mobile app for cardiothoracic surgery with three tabs: a Daubeney cardiac z-score nomogram calculator, an ICU drug and infusion calculator with dose to ml/hr conversion and bolus and adult dose lists, and a readable ICU manual. A blue header with a heart logo sits above a bottom tab bar.">
+<meta name="description" content="CTVS Companion: Daubeney cardiac z-scores, a CTVS ICU drug calculator and the CTVS ICU manual in one app.">
+<meta name="theme-color" content="#0a3d96">
+<link rel="icon" type="image/png" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--blue:#1257c4;--deep:#0a3d96;--ink:#0d1b2e;--mut:#5b6b82;--line:#d3dcea}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;height:100dvh;overflow:hidden;background:#fff;color:var(--ink);font:15px/1.4 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{flex:none;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:linear-gradient(135deg,#0a3d96,#1257c4);color:#fff}
+header img{width:34px;height:34px;border-radius:9px}
+header h1{font-size:18px;font-weight:800;margin:0;letter-spacing:-.01em}
+header span{font-size:12px;opacity:.85;margin-left:auto;text-align:right}
+main{flex:1;position:relative;min-height:0}
+main iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;display:none}
+main iframe.on{display:block}
+nav{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{font:inherit;font-size:12px;font-weight:700;color:var(--mut);background:none;border:0;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
+nav button svg{width:24px;height:24px}
+nav button[aria-selected=true]{color:var(--blue)}
+nav button[aria-selected=true] svg{transform:translateY(-1px)}
+nav button:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+@media(min-width:900px){nav{max-width:560px;margin:0 auto;border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <img src="img/logo-96.png" alt="">
+  <h1>CTVS Companion</h1>
+  <span id="sub">Cardiac z-score</span>
+</header>
+<main>
+  <iframe id="f-z" title="Cardiac z-score" data-src="zscore.html"></iframe>
+  <iframe id="f-icu" title="ICU drug calculator" data-src="icu.html"></iframe>
+  <iframe id="f-man" title="CTVS ICU manual" data-src="manual.html"></iframe>
+</main>
+<nav role="tablist" aria-label="Sections">
+  <button role="tab" data-t="z" aria-selected="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 8.6c0 5-8.8 11-8.8 11S3.2 13.6 3.2 8.6A4.6 4.6 0 0 1 12 6.2a4.6 4.6 0 0 1 8.8 2.4z"/><path d="M3.5 12h4l1.5-3 3 6 1.5-3h7"/></svg>
+    Z-score</button>
+  <button role="tab" data-t="icu" aria-selected="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2l4 4M17 7l3-3M19 9L8.7 19.3a2 2 0 0 1-2.8 0l-1.2-1.2a2 2 0 0 1 0-2.8L15 5M9 11l4 4M5 19l-3 3M14 4l6 6"/></svg>
+    ICU drugs</button>
+  <button role="tab" data-t="man" aria-selected="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15A2.5 2.5 0 0 0 6.5 22H20v-5"/><path d="M8 7h8M8 11h6"/></svg>
+    ICU manual</button>
+</nav>
+<script>
+{
+const SUB={z:'Cardiac z-score',icu:'ICU drug calculator',man:'CTVS ICU manual'};
+const frames={z:document.getElementById('f-z'),icu:document.getElementById('f-icu'),man:document.getElementById('f-man')};
+let cur='z';
+function show(t){
+  cur=t;
+  for(const [k,f] of Object.entries(frames)){
+    if(k===t&&!f.src)f.src=f.dataset.src;
+    f.classList.toggle('on',k===t);
+  }
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+  document.getElementById('sub').textContent=SUB[t];
+  try{localStorage.setItem('ctvsTab',t)}catch(e){}
+}
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)});
+let start='z';try{const s=localStorage.getItem('ctvsTab');if(s in frames)start=s}catch(e){}
+show(start);
+// Load the other calculator in the background so shared weight works straight away
+setTimeout(()=>{for(const k of ['z','icu'])if(!frames[k].src)frames[k].src=frames[k].dataset.src},800);
+
+// Relay patient weight between the z-score and ICU tabs
+window.addEventListener('message',e=>{
+  if(e.origin!==location.origin)return;const d=e.data;
+  if(!d||d.type!=='ctvs-weight-changed'||!(d.kg>0))return;
+  for(const f of Object.values(frames)){if(f.contentWindow&&f.contentWindow!==e.source)f.contentWindow.postMessage({type:'ctvs-weight',kg:d.kg},location.origin)}
+});
+
+// Android back button: return to the first tab before leaving the app
+const App=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
+if(App&&App.addListener){App.addListener('backButton',()=>{if(cur!=='z')show('z');else App.exitApp()})}
+}
+</script>
+</body>
+</html>
