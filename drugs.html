@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drug search · CTVS Companion</title>
+<style>
+:root{color-scheme:light;--ink:#0d1b2e;--mut:#51627a;--blue:#1257c4;--deep:#0a3d96;--tint:#eaf1ff;--line:#d3dcea;--bg:#f4f7fc;--amb:#b25e00;--ambt:#fff3e2;--red:#c8102e;--grn:#0f7b4e;--grnt:#e6f5ee}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:1000px;margin:0 auto;padding:12px 12px 40px}
+input,select,button{font:inherit;font-size:16px;color:var(--ink)}
+input,select{width:100%;min-height:44px;padding:8px 10px;border:1.5px solid #b8c6dc;border-radius:9px;background:#fff}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+label{display:block;font-size:12px;font-weight:700;color:var(--mut);margin-bottom:3px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+h2{font-size:17px;margin:0 0 8px}
+.seg{display:inline-flex;background:var(--tint);border-radius:10px;padding:3px;gap:3px}
+.seg button{border:0;background:none;min-height:36px;padding:6px 14px;border-radius:8px;font-weight:700;font-size:14px;color:var(--mut);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}
+.res{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.gfr{font-size:22px;font-weight:800}
+.band{display:inline-block;padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
+.b0{background:var(--grnt);color:var(--grn)}.b1{background:var(--ambt);color:var(--amb)}.b2{background:#fde7ea;color:var(--red)}
+.note{font-size:12.5px;color:var(--mut);margin:6px 0 0}
+.bar{position:sticky;top:0;z-index:3;background:var(--bg);padding:10px 0 8px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-top:8px;scrollbar-width:none}
+.chips button{flex:none;border:1.5px solid #b8c6dc;background:#fff;border-radius:99px;min-height:34px;padding:4px 12px;font-size:13px;font-weight:700;color:var(--mut);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.opt{display:flex;align-items:center;gap:8px;font-size:13.5px;margin-top:6px;color:var(--mut)}
+.opt input{width:18px;min-height:18px}
+.count{font-size:13px;color:var(--mut);margin:4px 0 8px}
+.dr{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;overflow:hidden}
+.dr summary{list-style:none;cursor:pointer;padding:11px 12px;display:flex;gap:8px;align-items:center}
+.dr summary::-webkit-details-marker{display:none}
+.dr .nm{font-weight:800;font-size:15.5px;flex:1}
+.dr .cl{font-size:11.5px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+.tag{font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;white-space:nowrap}
+.tag.adj{background:var(--ambt);color:var(--amb)}.tag.no{background:var(--grnt);color:var(--grn)}
+.body{padding:0 12px 12px;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;padding:7px 0;border-bottom:1px dashed #e2e8f2;font-size:14px}
+.row b{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.03em;padding-top:1px}
+.rt{width:100%;border-collapse:collapse;margin-top:8px;font-size:13.5px}
+.rt th,.rt td{border:1px solid var(--line);padding:6px 7px;text-align:left;vertical-align:top}
+.rt th{background:#f3f6fb;font-size:12px;color:var(--mut)}
+.rt td.on{background:var(--ambt);outline:2px solid var(--amb);outline-offset:-2px;font-weight:600}
+.scroll{overflow-x:auto}
+.empty{padding:24px;text-align:center;color:var(--mut)}
+.disc{font-size:12.5px;color:var(--mut);background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="w">
+
+<div class="card">
+  <h2>Renal function</h2>
+  <div class="seg" role="group" aria-label="Patient type">
+    <button id="mA" aria-pressed="true">Adult · Cockcroft–Gault</button>
+    <button id="mC" aria-pressed="false">Child · bedside Schwartz</button>
+  </div>
+  <div class="grid">
+    <div class="ad"><label for="age">Age (yr)</label><input id="age" type="number" inputmode="decimal" step="any"></div>
+    <div class="ad"><label for="sex">Sex</label><select id="sex"><option value="m">Male</option><option value="f">Female</option></select></div>
+    <div class="ad"><label for="wt">Weight (kg)</label><input id="wt" type="number" inputmode="decimal" step="any"></div>
+    <div class="ch" hidden><label for="ht">Height (cm)</label><input id="ht" type="number" inputmode="decimal" step="any"></div>
+    <div><label for="cr">Serum creatinine</label><input id="cr" type="number" inputmode="decimal" step="any"></div>
+    <div><label for="cu">Unit</label><select id="cu"><option value="mg">mg/dL</option><option value="um">µmol/L</option></select></div>
+  </div>
+  <div class="res" id="out"><span class="note">Enter values to highlight the matching renal dose for every drug, or pick a band:</span></div>
+  <div class="seg" role="group" aria-label="Renal band" style="margin-top:8px">
+    <button data-b="0" aria-pressed="false">&gt;50</button>
+    <button data-b="1" aria-pressed="false">10–50</button>
+    <button data-b="2" aria-pressed="false">&lt;10</button>
+    <button data-b="3" aria-pressed="false">Dialysis</button>
+  </div>
+  <p class="note">mL/min (adults) or mL/min/1.73 m² (children). Estimates are unreliable when creatinine is changing quickly, as in early post-bypass AKI.</p>
+</div>
+
+<div class="bar">
+  <input id="q" type="search" placeholder="Search drug, class or note, e.g. meropenem, renal, QT" aria-label="Search drugs">
+  <div class="chips" id="chips" role="group" aria-label="Drug class"></div>
+  <label class="opt"><input type="checkbox" id="onlyAdj"> Only drugs needing renal adjustment</label>
+</div>
+<div class="count" id="count"></div>
+<div id="list"></div>
+
+<div class="disc">
+  <b>About this list.</b> Doses are usual paediatric (beyond the neonatal period) and adult reference values; renal bands follow common reference practice and are a guide, not a protocol. Neonatal doses, obesity, ECMO, CRRT and hepatic failure need separate dosing. Check every dose against your unit formulary, a current paediatric reference such as <i>Drug Dosages in Children</i> (Singh &amp; Deorari) or BNF for Children, drug levels where available, and the pharmacist.
+</div>
+</div>
+
+<script>
+{
+// c class · p paediatric · a adult · r [GFR >50, 10–50, <10] · h dialysis · n note.  r:null = no renal adjustment
+const N='No adjustment';
+const D=[
+// ---------- Antibiotics ----------
+{n:'Amikacin',c:'Antibiotic',p:'15–20 mg/kg IV q24h',a:'15 mg/kg IV q24h (max 1.5 g)',r:['Usual dose; levels','15 mg/kg, interval q36–48h by levels','15 mg/kg q48–72h by levels'],h:'Dose after HD; redose by pre-HD level',nt:'Nephro- and ototoxic. Trough <5 mg/L.'},
+{n:'Amoxicillin-clavulanate (IV)',c:'Antibiotic',p:'30 mg/kg (amoxicillin) IV q8h',a:'1.2 g IV q8h',r:['Usual dose','CrCl 10–30: 1.2 g then 600 mg q12h','1.2 g then 600 mg q24h'],h:'Extra dose after HD'},
+{n:'Ampicillin',c:'Antibiotic',p:'50 mg/kg IV q6h (100 mg/kg for meningitis)',a:'1–2 g IV q4–6h',r:['q6h','q6–12h','q12–24h'],h:'Dose after HD'},
+{n:'Azithromycin',c:'Antibiotic',p:'10 mg/kg q24h',a:'500 mg q24h',r:null,nt:'QT prolongation.'},
+{n:'Cefazolin',c:'Antibiotic',p:'25–50 mg/kg IV q8h; prophylaxis 30 mg/kg',a:'1–2 g IV q8h; prophylaxis 2 g (3 g if ≥120 kg)',r:['q8h','Usual dose q12h','50% dose q24h'],h:'Dose after HD',nt:'Surgical prophylaxis: redose q4h intra-op; stop within 48 h.'},
+{n:'Cefepime',c:'Antibiotic',p:'50 mg/kg IV q8–12h (max 2 g)',a:'1–2 g IV q8–12h',r:['Usual dose','q12–24h','25–50% dose q24h'],h:'1 g day 1, then 500 mg q24h after HD',nt:'Neurotoxicity (encephalopathy, seizures) when not renally adjusted.'},
+{n:'Cefoperazone-sulbactam',c:'Antibiotic',p:'40–80 mg/kg/day (1:1) ÷ q6–12h',a:'2–4 g q12h',r:['Usual dose','CrCl 15–30: sulbactam max 1 g q12h','CrCl <15: sulbactam max 500 mg q12h'],h:'Dose after HD',nt:'Watch INR (vitamin K); max sulbactam 4 g/day.'},
+{n:'Ceftazidime',c:'Antibiotic',p:'30–50 mg/kg IV q8h (max 2 g)',a:'1–2 g IV q8h',r:['q8h','Usual dose q12–24h','0.5–1 g q24–48h'],h:'1 g after each HD'},
+{n:'Ceftriaxone',c:'Antibiotic',p:'50–100 mg/kg/day q12–24h (max 4 g/day)',a:'1–2 g IV q24h (2 g q12h CNS)',r:null,nt:'Max 2 g/day with combined renal and hepatic failure. Not with IV calcium in neonates.'},
+{n:'Cefuroxime',c:'Antibiotic',p:'25–50 mg/kg IV q8h; prophylaxis 50 mg/kg',a:'750 mg–1.5 g IV q8h',r:['q8h','q8–12h','750 mg q24h'],h:'Dose after HD'},
+{n:'Ciprofloxacin',c:'Antibiotic',p:'10 mg/kg IV q12h (max 400 mg)',a:'400 mg IV q8–12h',r:['Usual dose','CrCl 30–50: q12h; <30: q18–24h','Usual dose q24h'],h:'Dose after HD',nt:'QT prolongation; tendon toxicity.'},
+{n:'Clindamycin',c:'Antibiotic',p:'10 mg/kg IV q8h',a:'600 mg IV q8h',r:null},
+{n:'Cloxacillin / flucloxacillin',c:'Antibiotic',p:'25–50 mg/kg IV q6h',a:'1–2 g IV q4–6h',r:['Usual dose','Usual dose','Max 4 g/day'],h:'Not removed; no supplement'},
+{n:'Colistin (CMS)',c:'Antibiotic',p:'75,000–150,000 IU/kg/day ÷ q8h',a:'9 MIU load, then 4.5 MIU q12h',r:['Usual dose','4.5–7.5 MIU/day ÷ q12h (after full load)','3.5 MIU/day ÷ q12h'],h:'Extra 1–2 MIU after HD',nt:'Nephro- and neurotoxic; loading dose is not reduced.'},
+{n:'Cotrimoxazole',c:'Antibiotic',p:'4–5 mg/kg (TMP) q12h; PJP 5 mg/kg q6–8h',a:'160/800 mg q12h',r:['Usual dose','CrCl 15–30: 50% dose','Avoid (<15)'],h:'Dose after HD if essential',nt:'Hyperkalaemia, rising creatinine.'},
+{n:'Daptomycin',c:'Antibiotic',p:'Age-based 6–12 mg/kg q24h',a:'6–10 mg/kg q24h',r:['q24h','CrCl <30: q48h','q48h'],h:'q48h after HD',nt:'Check CK weekly; not for pneumonia.'},
+{n:'Doxycycline',c:'Antibiotic',p:'≥8 yr: 2 mg/kg q12h (max 100 mg)',a:'100 mg q12h',r:null},
+{n:'Gentamicin',c:'Antibiotic',p:'5–7.5 mg/kg q24h',a:'5–7 mg/kg q24h; synergy 1 mg/kg q8h',r:['Usual dose; levels','Extend interval q36–48h by levels','q48–72h by levels'],h:'Dose after HD by pre-HD level',nt:'Trough <1 mg/L for once-daily dosing.'},
+{n:'Imipenem-cilastatin',c:'Antibiotic',p:'15–25 mg/kg IV q6h',a:'500 mg IV q6h',r:['Usual dose','250–500 mg q6–12h','Avoid unless on dialysis'],h:'Dose after HD',nt:'Seizure risk rises with renal failure.'},
+{n:'Levofloxacin',c:'Antibiotic',p:'10 mg/kg q12h (<5 yr) or q24h',a:'750 mg q24h',r:['Usual dose','CrCl 20–49: 750 mg q48h','750 mg once, then 500 mg q48h'],h:'As for <10',nt:'QT prolongation.'},
+{n:'Linezolid',c:'Antibiotic',p:'<12 yr 10 mg/kg q8h; ≥12 yr 600 mg q12h',a:'600 mg q12h',r:null,h:'Give after HD',nt:'Thrombocytopenia beyond 2 weeks; serotonin syndrome.'},
+{n:'Meropenem',c:'Antibiotic',p:'20 mg/kg q8h; 40 mg/kg q8h CNS/severe',a:'1 g q8h (2 g q8h CNS/severe)',r:['Usual dose','CrCl 26–50: q12h; 10–25: half dose q12h','Half dose q24h'],h:'Dose after HD',nt:'Extended 3 h infusion for resistant organisms.'},
+{n:'Metronidazole',c:'Antibiotic',p:'7.5 mg/kg IV q8h',a:'500 mg IV q8h',r:['Usual dose','Usual dose','Usual dose (consider q12h)'],h:'Dose after HD',nt:'Reduce in severe hepatic failure.'},
+{n:'Piperacillin-tazobactam',c:'Antibiotic',p:'80–100 mg/kg (piperacillin) q6–8h (max 4 g)',a:'4.5 g q6–8h',r:['Usual dose','CrCl 20–40: 3.375 g q6h (2.25 g q6h for non-severe)','2.25 g q8h (q6h for pneumonia)'],h:'2.25 g q12h + 0.75 g after HD'},
+{n:'Polymyxin B',c:'Antibiotic',p:'1.5–2.5 mg/kg/day ÷ q12h',a:'2.5 mg/kg load, then 1.5 mg/kg q12h',r:null,nt:'Not renally cleared; nephrotoxic. Dose in mg: 1 mg = 10,000 IU.'},
+{n:'Teicoplanin',c:'Antibiotic',p:'10 mg/kg q12h × 3, then 6–10 mg/kg q24h',a:'6–12 mg/kg q12h × 3, then q24h',r:['Usual dose','From day 4: half dose daily or full dose q48h','From day 4: one third dose daily or full dose q72h'],h:'As for <10',nt:'Loading doses are not reduced.'},
+{n:'Tigecycline',c:'Antibiotic',p:'8–11 yr 1.2 mg/kg q12h (max 50 mg)',a:'100 mg, then 50 mg q12h',r:null,nt:'Reduce maintenance in severe hepatic failure.'},
+{n:'Vancomycin',c:'Antibiotic',p:'15 mg/kg q6h',a:'15–20 mg/kg q8–12h (load 20–25 mg/kg)',r:['q8–12h by levels','15 mg/kg q24h by levels','Load, then by levels'],h:'Load 20–25 mg/kg, then 5–10 mg/kg after HD by pre-HD level',nt:'Target trough 10–15 (15–20 serious) or AUC 400–600. Infuse ≥60 min per g.'},
+// ---------- Antifungals / antivirals ----------
+{n:'Aciclovir (IV)',c:'Antifungal / antiviral',p:'10–20 mg/kg q8h',a:'5–10 mg/kg q8h',r:['q8h','CrCl 25–50: q12h; 10–25: q24h','50% dose q24h'],h:'Dose after HD',nt:'Hydrate well; crystal nephropathy.'},
+{n:'Amphotericin B liposomal',c:'Antifungal / antiviral',p:'3–5 mg/kg q24h',a:'3–5 mg/kg q24h',r:null,nt:'No adjustment but nephrotoxic; monitor K and Mg.'},
+{n:'Caspofungin',c:'Antifungal / antiviral',p:'70 mg/m² day 1, then 50 mg/m² q24h',a:'70 mg, then 50 mg q24h',r:null,nt:'35 mg/day in moderate hepatic impairment.'},
+{n:'Fluconazole',c:'Antifungal / antiviral',p:'6–12 mg/kg q24h (load 12–25 mg/kg)',a:'800 mg load, then 400 mg q24h',r:['Usual dose','50% of maintenance (full load)','50% of maintenance'],h:'Full dose after each HD'},
+{n:'Ganciclovir',c:'Antifungal / antiviral',p:'5 mg/kg q12h',a:'5 mg/kg q12h',r:['CrCl 50–69: 2.5 mg/kg q12h','CrCl 25–49: 2.5 mg/kg q24h; 10–24: 1.25 mg/kg q24h','1.25 mg/kg 3×/week'],h:'1.25 mg/kg after each HD',nt:'Myelosuppression.'},
+{n:'Micafungin',c:'Antifungal / antiviral',p:'2–4 mg/kg q24h',a:'100 mg q24h',r:null},
+{n:'Voriconazole',c:'Antifungal / antiviral',p:'9 mg/kg q12h × 2, then 8 mg/kg q12h (2–12 yr)',a:'6 mg/kg q12h × 2, then 4 mg/kg q12h',r:['Usual dose','IV: avoid if CrCl <50 (vehicle accumulates); oral unchanged','Use oral'],nt:'Check trough 1–5.5 mg/L; many interactions.'},
+// ---------- Cardiac ----------
+{n:'Adenosine',c:'Cardiac',p:'0.1 mg/kg (max 6 mg), then 0.2 mg/kg (max 12 mg)',a:'6 mg, then 12 mg, then 12 mg',r:null,nt:'Reduce to a third after heart transplant or via central line.'},
+{n:'Amiodarone',c:'Cardiac',p:'5 mg/kg over 30–60 min; 5–15 mcg/kg/min',a:'150–300 mg load; 1 mg/min × 6 h, then 0.5 mg/min',r:null,nt:'Not dialysed. Thyroid, liver, QT; interacts with warfarin and digoxin.'},
+{n:'Atenolol',c:'Cardiac',p:'0.5–1 mg/kg/day (max 2 mg/kg)',a:'25–100 mg/day',r:['Usual dose','CrCl 15–35: max 50 mg/day','Max 25 mg/day (or 50 mg alternate days)'],h:'Give after HD'},
+{n:'Captopril',c:'Cardiac',p:'0.1–0.5 mg/kg/dose q8h (max 2 mg/kg/dose)',a:'6.25–50 mg q8h',r:['Usual dose','75% dose','50% dose'],h:'Dose after HD',nt:'Hyperkalaemia; start low after AKI.'},
+{n:'Digoxin',c:'Cardiac',p:'Load (TDD) 30–40 mcg/kg in 3 doses; maintenance 8–10 mcg/kg/day ÷ q12h (age-dependent; lower in neonates)',a:'Load 0.5 mg, then 0.25 mg q6h to 1 mg; maintenance 62.5–250 mcg/day',r:['Usual dose; levels','25–75% dose or q36h','10–25% dose or q48h'],h:'Not dialysed; by level',nt:'Target level 0.5–1 ng/mL. Toxicity worse with low K and Mg; amiodarone doubles levels.'},
+{n:'Dobutamine',c:'Cardiac',p:'2.5–10 mcg/kg/min (max 20)',a:'2.5–10 mcg/kg/min (max 20)',r:null},
+{n:'Dopamine',c:'Cardiac',p:'2–10 mcg/kg/min (max 20)',a:'2–10 mcg/kg/min (max 20)',r:null,nt:'No renal-protective effect.'},
+{n:'Adrenaline (infusion)',c:'Cardiac',p:'0.01–0.1 mcg/kg/min (to 0.3)',a:'0.01–0.1 mcg/kg/min (to 0.3)',r:null},
+{n:'Noradrenaline',c:'Cardiac',p:'0.02–0.5 mcg/kg/min',a:'0.02–0.5 mcg/kg/min',r:null},
+{n:'Vasopressin',c:'Cardiac',p:'0.0003–0.002 U/kg/min',a:'0.01–0.04 U/min',r:null},
+{n:'Enalapril',c:'Cardiac',p:'0.1 mg/kg/day, titrate to 0.5 mg/kg/day ÷ q12–24h',a:'2.5–20 mg q12h',r:['Usual dose','Start 2.5 mg/day (child 0.05 mg/kg); titrate','2.5 mg on dialysis days'],h:'Give after HD',nt:'Start only once renal function is stable post-op.'},
+{n:'Esmolol',c:'Cardiac',p:'Load 0.5 mg/kg; 50–300 mcg/kg/min',a:'Load 0.5 mg/kg; 50–300 mcg/kg/min',r:null},
+{n:'Furosemide',c:'Cardiac',p:'0.5–1 mg/kg IV q6–12h; infusion 0.05–0.3 mg/kg/h',a:'20–40 mg IV; infusion 5–20 mg/h',r:['Usual dose','Higher doses often needed','High doses needed; may be ineffective'],h:'Not dialysed',nt:'Ototoxic with rapid high boluses (≤4 mg/min).'},
+{n:'Hydralazine',c:'Cardiac',p:'0.1–0.2 mg/kg IV q4–6h (max 20 mg)',a:'5–10 mg IV q4–6h',r:['Usual dose','q8h','q8–16h (fast acetylators) or q12–24h (slow)']},
+{n:'Levosimendan',c:'Cardiac',p:'0.05–0.2 mcg/kg/min for 24 h',a:'0.05–0.2 mcg/kg/min for 24 h',r:['Usual dose','Use with caution (CrCl 30–50)','Not recommended (CrCl <30)'],nt:'Active metabolite persists ~1 week.'},
+{n:'Lignocaine (lidocaine)',c:'Cardiac',p:'1 mg/kg; 20–50 mcg/kg/min',a:'1–1.5 mg/kg; 1–4 mg/min',r:null,nt:'Reduce in hepatic failure and low cardiac output.'},
+{n:'Metoprolol',c:'Cardiac',p:'0.1 mg/kg IV (max 5 mg); oral 1–2 mg/kg/day',a:'2.5–5 mg IV; 25–100 mg oral q12h',r:null},
+{n:'Milrinone',c:'Cardiac',p:'0.25–0.75 mcg/kg/min',a:'0.25–0.75 mcg/kg/min',r:['Usual dose','Max 0.43 (CrCl 50) falling to 0.23 mcg/kg/min (CrCl 10)','Max 0.2 mcg/kg/min'],h:'Max 0.2 mcg/kg/min',nt:'Omit load in renal failure; hypotension.'},
+{n:'Procainamide',c:'Cardiac',p:'15 mg/kg over 30–60 min; 20–80 mcg/kg/min',a:'15–17 mg/kg load; 1–4 mg/min',r:['Usual dose','Reduce infusion 25–50%','Avoid or reduce 50–75%; levels'],nt:'Active metabolite NAPA accumulates.'},
+{n:'Propranolol',c:'Cardiac',p:'0.5–1 mg/kg q6–8h oral (TOF spells up to 4–6 mg/kg/day)',a:'10–40 mg q6–8h',r:null},
+{n:'Sildenafil',c:'Cardiac',p:'0.5–1 mg/kg q6–8h oral; IV 0.25–0.5 mg/kg q6–8h',a:'20 mg q8h',r:['Usual dose','Usual dose','Start lowest dose'],nt:'Avoid with nitrates; hypotension.'},
+{n:'Sodium nitroprusside',c:'Cardiac',p:'0.3–5 mcg/kg/min',a:'0.3–5 mcg/kg/min',r:['Usual dose','Keep ≤2 mcg/kg/min; limit duration','Thiocyanate accumulates; avoid prolonged use'],nt:'Monitor lactate and acid–base for cyanide toxicity.'},
+{n:'Sotalol',c:'Cardiac',p:'2–8 mg/kg/day ÷ q8–12h (age-dependent)',a:'80–160 mg q12h',r:['q12h','CrCl 30–59: q24h; 10–29: q36–48h','Avoid'],nt:'QT prolongation; start in hospital.'},
+{n:'Spironolactone',c:'Cardiac',p:'1–3 mg/kg/day',a:'25–50 mg/day',r:['Usual dose','Use with caution; check K','Avoid'],nt:'Hyperkalaemia with ACE inhibitors.'},
+{n:'Acetazolamide',c:'Cardiac',p:'5 mg/kg/dose q8–24h',a:'250–500 mg q8–24h',r:['q6–8h','q12h','Avoid']},
+{n:'Hydrochlorothiazide / chlorothiazide',c:'Cardiac',p:'Chlorothiazide 2–4 mg/kg IV q12h',a:'HCTZ 12.5–50 mg/day',r:['Usual dose','Less effective below 30','Ineffective alone'],nt:'Combine with loop diuretic for resistance.'},
+// ---------- Anticoagulation & haemostasis ----------
+{n:'Argatroban',c:'Anticoagulation',p:'0.75 mcg/kg/min, titrate to aPTT',a:'0.5–2 mcg/kg/min',r:null,nt:'Reduce in hepatic failure; raises INR.'},
+{n:'Aspirin',c:'Anticoagulation',p:'3–5 mg/kg/day (antiplatelet)',a:'75–150 mg/day',r:['Usual dose','Usual dose','Avoid if possible']},
+{n:'Bivalirudin',c:'Anticoagulation',p:'0.125 mg/kg/h, titrate to aPTT',a:'0.15 mg/kg/h (HIT), titrate to aPTT',r:['Usual dose','About 0.03–0.1 mg/kg/h','0.03–0.05 mg/kg/h'],h:'0.03–0.07 mg/kg/h'},
+{n:'Clopidogrel',c:'Anticoagulation',p:'0.2 mg/kg/day',a:'75 mg/day',r:null},
+{n:'Enoxaparin',c:'Anticoagulation',p:'Treatment: <2 months 1.5 mg/kg q12h; ≥2 months 1 mg/kg q12h',a:'Treatment 1 mg/kg q12h; prophylaxis 40 mg/day',r:['Usual dose','CrCl <30: 1 mg/kg q24h (prophylaxis 20 mg/day)','Avoid; use UFH'],nt:'Anti-Xa 0.5–1 U/mL 4 h after dose.'},
+{n:'Heparin (UFH)',c:'Anticoagulation',p:'20 U/kg/h (infants 28), titrate',a:'12–18 U/kg/h, titrate',r:null,nt:'Preferred anticoagulant in renal failure. Watch for HIT days 5–10.'},
+{n:'Tranexamic acid',c:'Anticoagulation',p:'10–30 mg/kg, then 5–10 mg/kg/h',a:'1–2 g (10–15 mg/kg), then 1–2 mg/kg/h',r:['Usual dose','Cr 1.4–2.8 mg/dL: 10 mg/kg q12h; 2.8–5.7: q24h','5 mg/kg q24h (or halve infusion)'],nt:'Seizures with high dose and renal failure.'},
+{n:'Warfarin',c:'Anticoagulation',p:'0.1–0.2 mg/kg load, then by INR',a:'2–5 mg/day, then by INR',r:null,nt:'Many interactions (amiodarone, antibiotics).'},
+// ---------- Sedation & analgesia ----------
+{n:'Cisatracurium',c:'Sedation & analgesia',p:'0.1–0.15 mg/kg; 1–3 mcg/kg/min',a:'0.15 mg/kg; 1–3 mcg/kg/min',r:null,nt:'Organ-independent elimination.'},
+{n:'Dexmedetomidine',c:'Sedation & analgesia',p:'0.2–1 mcg/kg/h',a:'0.2–1.4 mcg/kg/h',r:null,nt:'Reduce in hepatic failure; bradycardia.'},
+{n:'Fentanyl',c:'Sedation & analgesia',p:'1–2 mcg/kg; 0.5–3 mcg/kg/h',a:'25–100 mcg; 0.5–3 mcg/kg/h',r:['Usual dose','75% dose','50% dose']},
+{n:'Ketamine',c:'Sedation & analgesia',p:'1–2 mg/kg; 0.1–1 mg/kg/h',a:'1–2 mg/kg; 0.1–1 mg/kg/h',r:null},
+{n:'Midazolam',c:'Sedation & analgesia',p:'0.05–0.1 mg/kg; 0.05–0.2 mg/kg/h',a:'1–2 mg; 0.02–0.1 mg/kg/h',r:['Usual dose','Usual dose; monitor','50% dose (active metabolite accumulates)']},
+{n:'Morphine',c:'Sedation & analgesia',p:'0.05–0.1 mg/kg; 10–40 mcg/kg/h',a:'2–4 mg; 1–5 mg/h',r:['Usual dose','75% dose','50% dose; avoid infusion if possible'],nt:'Active metabolites accumulate; prefer fentanyl in AKI.'},
+{n:'Paracetamol (IV)',c:'Sedation & analgesia',p:'15 mg/kg q6h (<10 kg 7.5–10 mg/kg); max 60 mg/kg/day',a:'1 g q6h (max 4 g/day)',r:['q6h','CrCl <30: at least q6h, max 3 g/day','q8h']},
+{n:'Propofol',c:'Sedation & analgesia',p:'Avoid prolonged infusion',a:'0.5–4 mg/kg/h',r:null,nt:'Propofol infusion syndrome >4 mg/kg/h beyond 48 h.'},
+{n:'Rocuronium',c:'Sedation & analgesia',p:'0.6–1.2 mg/kg',a:'0.6–1.2 mg/kg',r:['Usual dose','Prolonged effect; reduce repeat doses','Prolonged effect; use cisatracurium'],nt:'Reversal: sugammadex 2–4 mg/kg (avoid if CrCl <30).'},
+{n:'Tramadol',c:'Sedation & analgesia',p:'1–2 mg/kg q6h (max 100 mg)',a:'50–100 mg q6–8h (max 400 mg/day)',r:['Usual dose','CrCl <30: q12h, max 200 mg/day','q12h, max 200 mg/day'],nt:'Seizure risk; serotonin syndrome.'},
+{n:'Vecuronium',c:'Sedation & analgesia',p:'0.1 mg/kg',a:'0.1 mg/kg',r:['Usual dose','Prolonged effect','Prolonged effect; prefer cisatracurium']},
+// ---------- GI, metabolic & other ----------
+{n:'Famotidine',c:'GI, metabolic & other',p:'0.5 mg/kg IV q12h',a:'20 mg IV q12h',r:['Usual dose','50% dose or q24h','50% dose q24–48h']},
+{n:'Hydrocortisone',c:'GI, metabolic & other',p:'1–2 mg/kg q6–8h (stress)',a:'50 mg q6h',r:null},
+{n:'Insulin (regular)',c:'GI, metabolic & other',p:'0.02–0.1 U/kg/h',a:'By protocol',r:['Usual','Requirements fall','Requirements fall ~50%; hypoglycaemia risk']},
+{n:'Levetiracetam',c:'GI, metabolic & other',p:'10–30 mg/kg q12h',a:'500–1500 mg q12h',r:['CrCl 50–80: 500–1000 mg q12h','CrCl 30–50: 250–750 mg q12h; <30: 250–500 mg q12h','250–500 mg q12h'],h:'500–1000 mg q24h + 250–500 mg after HD'},
+{n:'Magnesium sulphate',c:'GI, metabolic & other',p:'25–50 mg/kg (max 2 g)',a:'2 g over 15–20 min',r:['Usual dose','Reduce 50%; check levels','Avoid routine doses; levels'],nt:'Toxic above 4 mmol/L: loss of reflexes, respiratory depression.'},
+{n:'Metoclopramide',c:'GI, metabolic & other',p:'0.1–0.15 mg/kg q8h (max 10 mg)',a:'10 mg q8h',r:['Usual dose','CrCl <40: 50% dose','50% dose'],nt:'Extrapyramidal effects.'},
+{n:'Octreotide',c:'GI, metabolic & other',p:'1–4 mcg/kg/h (to 10)',a:'25–50 mcg/h',r:null,nt:'Chylothorax; hyperglycaemia, NEC in neonates.'},
+{n:'Ondansetron',c:'GI, metabolic & other',p:'0.15 mg/kg (max 4 mg) q8h',a:'4–8 mg q8h',r:null,nt:'QT prolongation.'},
+{n:'Pantoprazole',c:'GI, metabolic & other',p:'1 mg/kg q24h (max 40 mg)',a:'40 mg q24h (q12h for bleed)',r:null},
+{n:'Phenytoin / fosphenytoin',c:'GI, metabolic & other',p:'Load 20 mg/kg; 5 mg/kg/day',a:'Load 20 mg/kg; 100 mg q8h',r:['Usual dose','Usual dose; use free levels','Usual dose; use free levels'],nt:'Low albumin and uraemia raise the free fraction.'},
+{n:'Potassium chloride',c:'GI, metabolic & other',p:'0.25–0.5 mmol/kg/h central',a:'≤10 mmol/h peripheral; ≤20 mmol/h central',r:['Usual','Smaller aliquots; recheck K','Replace only for proven low K; recheck hourly']}
+];
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+D.sort((x,y)=>x.n.localeCompare(y.n));
+const classes=['All',...new Set(D.map(d=>d.c))];
+let cls='All',band=null,mode='A';
+const BL=['GFR >50','GFR 10–50','GFR <10','Dialysis'];
+
+$('chips').innerHTML=classes.map(c=>`<button aria-pressed="${c==='All'}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cls=b.dataset.c;[...$('chips').children].forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+
+function rowHTML(d){
+  const adj=!!d.r;
+  const cells=adj?[d.r[0],d.r[1],d.r[2],d.h||'As for GFR <10']:null;
+  return `<details class="dr"${band!==null&&adj?' open':''}><summary><span class="nm">${esc(d.n)}<div class="cl">${esc(d.c)}</div></span><span class="tag ${adj?'adj':'no'}">${adj?'Renal adjust':'No renal adjust'}</span></summary>
+  <div class="body">
+   <div class="row"><b>Child</b><span>${esc(d.p)}</span></div>
+   <div class="row"><b>Adult</b><span>${esc(d.a)}</span></div>
+   ${adj?`<div class="scroll"><table class="rt"><thead><tr>${BL.map(l=>`<th>${l}</th>`).join('')}</tr></thead><tbody><tr>${cells.map((t,i)=>`<td${band===i?' class="on"':''}>${esc(t)}</td>`).join('')}</tr></tbody></table></div>`
+        :`<div class="row"><b>Renal</b><span>${N}${d.h?' · Dialysis: '+esc(d.h):''}</span></div>`}
+   ${d.nt?`<div class="row"><b>Note</b><span>${esc(d.nt)}</span></div>`:''}
+  </div></details>`;
+}
+function render(){
+  const q=$('q').value.trim().toLowerCase(),only=$('onlyAdj').checked;
+  const L=D.filter(d=>(cls==='All'||d.c===cls)&&(!only||d.r)&&(!q||[d.n,d.c,d.p,d.a,d.nt||'',d.h||'',...(d.r||[])].join(' ').toLowerCase().includes(q)));
+  $('count').textContent=`${L.length} of ${D.length} drugs`+(band!==null?` · showing ${BL[band]}`:'');
+  $('list').innerHTML=L.length?L.map(rowHTML).join(''):'<div class="empty">No drug matches. Try a generic name.</div>';
+}
+function setBand(b,src){band=b;document.querySelectorAll('[data-b]').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.b===b)));render()}
+document.querySelectorAll('[data-b]').forEach(x=>x.addEventListener('click',()=>{const b=+x.dataset.b;setBand(band===b?null:b)}));
+function setMode(m){mode=m;$('mA').setAttribute('aria-pressed',m==='A');$('mC').setAttribute('aria-pressed',m==='C');
+  document.querySelectorAll('.ad').forEach(e=>e.hidden=m==='C'&&e.querySelector('#age,#sex')!==null);
+  document.querySelectorAll('.ch').forEach(e=>e.hidden=m!=='C');calcGFR()}
+$('mA').addEventListener('click',()=>setMode('A'));$('mC').addEventListener('click',()=>setMode('C'));
+function calcGFR(){
+  let cr=+$('cr').value;if($('cu').value==='um')cr=cr/88.4;
+  const age=+$('age').value,wt=+$('wt').value,ht=+$('ht').value,f=$('sex').value==='f';
+  let g=NaN,label='';
+  if(cr>0){
+    if(mode==='A'&&age>0&&wt>0){g=(140-age)*wt*(f?0.85:1)/(72*cr);label='CrCl (Cockcroft–Gault)'}
+    if(mode==='C'&&ht>0){g=0.413*ht/cr;label='eGFR (bedside Schwartz)'}
+  }
+  if(!(g>0)){$('out').innerHTML='<span class="note">Enter values to highlight the matching renal dose for every drug, or pick a band:</span>';return}
+  const b=g>50?0:g>=10?1:2;
+  $('out').innerHTML=`<span class="gfr">${g.toFixed(0)}</span><span class="note" style="margin:0">${label}</span><span class="band b${b}">${BL[b]}</span>`;
+  setBand(b);
+}
+['age','sex','wt','ht','cr','cu'].forEach(id=>$(id).addEventListener('input',calcGFR));
+$('q').addEventListener('input',render);$('onlyAdj').addEventListener('change',render);
+try{const s=JSON.parse(localStorage.getItem('ctvsRenal')||'{}');for(const k of ['age','sex','wt','ht','cr','cu'])if(s[k]!=null)$(k).value=s[k];if(s.mode)mode=s.mode}catch(e){}
+window.addEventListener('pagehide',()=>{try{const s={mode};for(const k of ['age','sex','wt','ht','cr','cu'])s[k]=$(k).value;localStorage.setItem('ctvsRenal',JSON.stringify(s))}catch(e){}});
+setMode(mode);render();
+
+// shared patient weight with the other tabs
+let quiet=false;const inApp=window.parent!==window;
+window.addEventListener('message',e=>{if(e.origin!==location.origin)return;const d=e.data;if(!d||d.type!=='ctvs-weight')return;const kg=+d.kg;if(!(kg>0)||+$('wt').value===kg)return;quiet=true;$('wt').value=kg;calcGFR();quiet=false});
+$('wt').addEventListener('input',()=>{if(quiet||!inApp)return;const kg=+$('wt').value;if(kg>0)parent.postMessage({type:'ctvs-weight-changed',kg},location.origin)});
+}
+</script>
+</body>
+</html>
