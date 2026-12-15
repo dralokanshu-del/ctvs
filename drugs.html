@@ -37,6 +37,7 @@ h2{font-size:17px;margin:0 0 8px}
 .dr .nm{font-weight:800;font-size:15.5px;flex:1}
 .dr .cl{font-size:11.5px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.03em}
 .tag{font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;white-space:nowrap}
+.tag.bk{background:#e6effd;color:#0a3d96}.tag.df{background:#fde7ea;color:#c8102e}.src.differs{color:#a3122a}.src.book{color:#0a3d96}
 .tag.adj{background:var(--ambt);color:var(--amb)}.tag.no{background:var(--grnt);color:var(--grn)}
 .body{padding:0 12px 12px;border-top:1px solid var(--line)}
 .row{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;padding:7px 0;border-bottom:1px dashed #e2e8f2;font-size:14px}
@@ -81,13 +82,13 @@ h2{font-size:17px;margin:0 0 8px}
   <input id="q" type="search" placeholder="Search drug, class or note, e.g. meropenem, renal, QT" aria-label="Search drugs">
   <div class="chips" id="chips" role="group" aria-label="Drug class"></div>
   <label class="opt"><input type="checkbox" id="onlyAdj"> Only drugs needing renal adjustment</label>
+  <label class="opt"><input type="checkbox" id="onlyBook"> Only child doses checked against the book</label>
 </div>
 <div class="count" id="count"></div>
 <div id="list"></div>
 
 <div class="disc">
-  <b>About this list.</b> Entries were compiled from general reference knowledge of standard sources (BNF and BNF for Children, manufacturers' product information, and commonly used renal-dosing tables); no single source was copied and entries have not been checked line by line against a reference. Doses are usual paediatric (beyond the neonatal period) and adult reference values; renal bands follow common reference practice and are a guide, not a protocol. Neonatal doses, obesity, ECMO, CRRT and hepatic failure need separate dosing. Check every dose against your unit formulary, a current paediatric reference such as <i>Drug Dosages in Children</i> (Singh &amp; Deorari) or BNF for Children, drug levels where available, and the pharmacist.
-</div>
+  <b>About this list.</b> Child doses marked <b>Book ✓</b> were checked against and corrected to <i>Drug Dosages in Children</i> (Singh &amp; Deorari, 10th ed., CBS); PDF page numbers are given so you can verify them. Entries marked <b>Check</b> differ from the book or the book appears to contain a misprint. All other child doses, every adult dose and all renal-band adjustments come from general reference knowledge (BNF/BNFc, product information, standard renal-dosing tables) and have not been checked against a source: the book has no drug-by-drug renal table, only the general rule of reducing maintenance doses or lengthening intervals by creatinine clearance. Neonatal dosing, ECMO, CRRT and hepatic failure need separate dosing. Verify against your unit formulary and pharmacist before use.</div>
 </div>
 
 <script>
@@ -96,161 +97,161 @@ h2{font-size:17px;margin:0 0 8px}
 const N='No adjustment';
 const D=[
 // ---------- Antibiotics ----------
-{n:'Amikacin',c:'Antibiotic',p:'15–20 mg/kg IV q24h',a:'15 mg/kg IV q24h (max 1.5 g)',r:['Usual dose; levels','15 mg/kg, interval q36–48h by levels','15 mg/kg q48–72h by levels'],h:'Dose after HD; redose by pre-HD level',nt:'Nephro- and ototoxic. Trough <5 mg/L.'},
-{n:'Amoxicillin-clavulanate (IV)',c:'Antibiotic',p:'30 mg/kg (amoxicillin) IV q8h',a:'1.2 g IV q8h',r:['Usual dose','CrCl 10–30: 1.2 g then 600 mg q12h','1.2 g then 600 mg q24h'],h:'Extra dose after HD'},
-{n:'Ampicillin',c:'Antibiotic',p:'50 mg/kg IV q6h (100 mg/kg for meningitis)',a:'1–2 g IV q4–6h',r:['q6h','q6–12h','q12–24h'],h:'Dose after HD'},
-{n:'Azithromycin',c:'Antibiotic',p:'10 mg/kg q24h',a:'500 mg q24h',r:null,nt:'QT prolongation.'},
-{n:'Cefazolin',c:'Antibiotic',p:'25–50 mg/kg IV q8h; prophylaxis 30 mg/kg',a:'1–2 g IV q8h; prophylaxis 2 g (3 g if ≥120 kg)',r:['q8h','Usual dose q12h','50% dose q24h'],h:'Dose after HD',nt:'Surgical prophylaxis: redose q4h intra-op; stop within 48 h.'},
-{n:'Cefepime',c:'Antibiotic',p:'50 mg/kg IV q8–12h (max 2 g)',a:'1–2 g IV q8–12h',r:['Usual dose','q12–24h','25–50% dose q24h'],h:'1 g day 1, then 500 mg q24h after HD',nt:'Neurotoxicity (encephalopathy, seizures) when not renally adjusted.'},
-{n:'Cefoperazone-sulbactam',c:'Antibiotic',p:'40–80 mg/kg/day (1:1) ÷ q6–12h',a:'2–4 g q12h',r:['Usual dose','CrCl 15–30: sulbactam max 1 g q12h','CrCl <15: sulbactam max 500 mg q12h'],h:'Dose after HD',nt:'Watch INR (vitamin K); max sulbactam 4 g/day.'},
-{n:'Ceftazidime',c:'Antibiotic',p:'30–50 mg/kg IV q8h (max 2 g)',a:'1–2 g IV q8h',r:['q8h','Usual dose q12–24h','0.5–1 g q24–48h'],h:'1 g after each HD'},
-{n:'Ceftriaxone',c:'Antibiotic',p:'50–100 mg/kg/day q12–24h (max 4 g/day)',a:'1–2 g IV q24h (2 g q12h CNS)',r:null,nt:'Max 2 g/day with combined renal and hepatic failure. Not with IV calcium in neonates.'},
-{n:'Cefuroxime',c:'Antibiotic',p:'25–50 mg/kg IV q8h; prophylaxis 50 mg/kg',a:'750 mg–1.5 g IV q8h',r:['q8h','q8–12h','750 mg q24h'],h:'Dose after HD'},
-{n:'Ciprofloxacin',c:'Antibiotic',p:'10 mg/kg IV q12h (max 400 mg)',a:'400 mg IV q8–12h',r:['Usual dose','CrCl 30–50: q12h; <30: q18–24h','Usual dose q24h'],h:'Dose after HD',nt:'QT prolongation; tendon toxicity.'},
-{n:'Clindamycin',c:'Antibiotic',p:'10 mg/kg IV q8h',a:'600 mg IV q8h',r:null},
-{n:'Cloxacillin / flucloxacillin',c:'Antibiotic',p:'25–50 mg/kg IV q6h',a:'1–2 g IV q4–6h',r:['Usual dose','Usual dose','Max 4 g/day'],h:'Not removed; no supplement'},
-{n:'Colistin (CMS)',c:'Antibiotic',p:'75,000–150,000 IU/kg/day ÷ q8h',a:'9 MIU load, then 4.5 MIU q12h',r:['Usual dose','4.5–7.5 MIU/day ÷ q12h (after full load)','3.5 MIU/day ÷ q12h'],h:'Extra 1–2 MIU after HD',nt:'Nephro- and neurotoxic; loading dose is not reduced.'},
-{n:'Cotrimoxazole',c:'Antibiotic',p:'4–5 mg/kg (TMP) q12h; PJP 5 mg/kg q6–8h',a:'160/800 mg q12h',r:['Usual dose','CrCl 15–30: 50% dose','Avoid (<15)'],h:'Dose after HD if essential',nt:'Hyperkalaemia, rising creatinine.'},
-{n:'Daptomycin',c:'Antibiotic',p:'Age-based 6–12 mg/kg q24h',a:'6–10 mg/kg q24h',r:['q24h','CrCl <30: q48h','q48h'],h:'q48h after HD',nt:'Check CK weekly; not for pneumonia.'},
-{n:'Doxycycline',c:'Antibiotic',p:'≥8 yr: 2 mg/kg q12h (max 100 mg)',a:'100 mg q12h',r:null},
-{n:'Gentamicin',c:'Antibiotic',p:'5–7.5 mg/kg q24h',a:'5–7 mg/kg q24h; synergy 1 mg/kg q8h',r:['Usual dose; levels','Extend interval q36–48h by levels','q48–72h by levels'],h:'Dose after HD by pre-HD level',nt:'Trough <1 mg/L for once-daily dosing.'},
-{n:'Imipenem-cilastatin',c:'Antibiotic',p:'15–25 mg/kg IV q6h',a:'500 mg IV q6h',r:['Usual dose','250–500 mg q6–12h','Avoid unless on dialysis'],h:'Dose after HD',nt:'Seizure risk rises with renal failure.'},
-{n:'Levofloxacin',c:'Antibiotic',p:'10 mg/kg q12h (<5 yr) or q24h',a:'750 mg q24h',r:['Usual dose','CrCl 20–49: 750 mg q48h','750 mg once, then 500 mg q48h'],h:'As for <10',nt:'QT prolongation.'},
-{n:'Linezolid',c:'Antibiotic',p:'<12 yr 10 mg/kg q8h; ≥12 yr 600 mg q12h',a:'600 mg q12h',r:null,h:'Give after HD',nt:'Thrombocytopenia beyond 2 weeks; serotonin syndrome.'},
-{n:'Meropenem',c:'Antibiotic',p:'20 mg/kg q8h; 40 mg/kg q8h CNS/severe',a:'1 g q8h (2 g q8h CNS/severe)',r:['Usual dose','CrCl 26–50: q12h; 10–25: half dose q12h','Half dose q24h'],h:'Dose after HD',nt:'Extended 3 h infusion for resistant organisms.'},
-{n:'Metronidazole',c:'Antibiotic',p:'7.5 mg/kg IV q8h',a:'500 mg IV q8h',r:['Usual dose','Usual dose','Usual dose (consider q12h)'],h:'Dose after HD',nt:'Reduce in severe hepatic failure.'},
-{n:'Piperacillin-tazobactam',c:'Antibiotic',p:'80–100 mg/kg (piperacillin) q6–8h (max 4 g)',a:'4.5 g q6–8h',r:['Usual dose','CrCl 20–40: 3.375 g q6h (2.25 g q6h for non-severe)','2.25 g q8h (q6h for pneumonia)'],h:'2.25 g q12h + 0.75 g after HD'},
-{n:'Polymyxin B',c:'Antibiotic',p:'1.5–2.5 mg/kg/day ÷ q12h',a:'2.5 mg/kg load, then 1.5 mg/kg q12h',r:null,nt:'Not renally cleared; nephrotoxic. Dose in mg: 1 mg = 10,000 IU.'},
-{n:'Teicoplanin',c:'Antibiotic',p:'10 mg/kg q12h × 3, then 6–10 mg/kg q24h',a:'6–12 mg/kg q12h × 3, then q24h',r:['Usual dose','From day 4: half dose daily or full dose q48h','From day 4: one third dose daily or full dose q72h'],h:'As for <10',nt:'Loading doses are not reduced.'},
-{n:'Tigecycline',c:'Antibiotic',p:'8–11 yr 1.2 mg/kg q12h (max 50 mg)',a:'100 mg, then 50 mg q12h',r:null,nt:'Reduce maintenance in severe hepatic failure.'},
-{n:'Vancomycin',c:'Antibiotic',p:'15 mg/kg q6h',a:'15–20 mg/kg q8–12h (load 20–25 mg/kg)',r:['q8–12h by levels','15 mg/kg q24h by levels','Load, then by levels'],h:'Load 20–25 mg/kg, then 5–10 mg/kg after HD by pre-HD level',nt:'Target trough 10–15 (15–20 serious) or AUC 400–600. Infuse ≥60 min per g.'},
+{n:'Amikacin',c:'Antibiotic',p:'15–20 mg/kg/day IV once daily, infused over 1 h',a:'15 mg/kg IV q24h (max 1.5 g)',r:['Usual dose; levels','15 mg/kg, interval q36–48h by levels','15 mg/kg q48–72h by levels'],h:'Dose after HD; redose by pre-HD level',nt:'Nephro- and ototoxic. Trough <5 mg/L.',b:'book',pg:60},
+{n:'Amoxicillin-clavulanate (IV)',c:'Antibiotic',p:'IV 50–100 mg/kg/day (amoxicillin) ÷ q6–8h; oral 25–50 mg/kg/day ÷ q8–12h',a:'1.2 g IV q8h',r:['Usual dose','CrCl 10–30: 1.2 g then 600 mg q12h','1.2 g then 600 mg q24h'],h:'Extra dose after HD',b:'book',pg:71},
+{n:'Ampicillin',c:'Antibiotic',p:'100–200 mg/kg/day ÷ q4–6h; meningitis 200–400 mg/kg/day ÷ q4h',a:'1–2 g IV q4–6h',r:['q6h','q6–12h','q12–24h'],h:'Dose after HD',b:'book',pg:72},
+{n:'Azithromycin',c:'Antibiotic',p:'10 mg/kg once on day 1, then 5 mg/kg/day; enteric fever 20 mg/kg/day',a:'500 mg q24h',r:null,nt:'QT prolongation.',b:'book',pg:70},
+{n:'Cefazolin',c:'Antibiotic',p:'50–100 mg/kg/day IV ÷ q6h',a:'1–2 g IV q8h; prophylaxis 2 g (3 g if ≥120 kg)',r:['q8h','Usual dose q12h','50% dose q24h'],h:'Dose after HD',nt:'Surgical prophylaxis: redose q4h intra-op; stop within 48 h.',b:'book',pg:62,bn:'Surgical prophylaxis (30 mg/kg, redosed q4h) is common practice and is not in the book.'},
+{n:'Cefepime',c:'Antibiotic',p:'>2 months: 100 mg/kg/day ÷ q12h; severe infection or meningitis 150 mg/kg/day ÷ q8h; <2 months 60 mg/kg/day',a:'1–2 g IV q8–12h',r:['Usual dose','q12–24h','25–50% dose q24h'],h:'1 g day 1, then 500 mg q24h after HD',nt:'Neurotoxicity (encephalopathy, seizures) when not renally adjusted.',b:'book',pg:63},
+{n:'Cefoperazone-sulbactam',c:'Antibiotic',p:'40–80 mg/kg/day (as cefoperazone) ÷ q6–12h; serious infection up to 160 mg/kg/day',a:'2–4 g q12h',r:['Usual dose','CrCl 15–30: sulbactam max 1 g q12h','CrCl <15: sulbactam max 500 mg q12h'],h:'Dose after HD',nt:'Watch INR (vitamin K); max sulbactam 4 g/day.',b:'book',pg:63},
+{n:'Ceftazidime',c:'Antibiotic',p:'100–150 mg/kg/day ÷ q8h; meningitis 150 mg/kg/day',a:'1–2 g IV q8h',r:['q8h','Usual dose q12–24h','0.5–1 g q24–48h'],h:'1 g after each HD',b:'book',pg:65},
+{n:'Ceftriaxone',c:'Antibiotic',p:'50–75 mg/kg/day ÷ q12–24h; meningitis 100 mg/kg/day ÷ q12h (max 4 g/day)',a:'1–2 g IV q24h (2 g q12h CNS)',r:null,nt:'Max 2 g/day with combined renal and hepatic failure. Not with IV calcium in neonates.',b:'book',pg:65},
+{n:'Cefuroxime',c:'Antibiotic',p:'100–150 mg/kg/day IV ÷ q6–8h',a:'750 mg–1.5 g IV q8h',r:['q8h','q8–12h','750 mg q24h'],h:'Dose after HD',b:'book',pg:66,bn:'Surgical prophylaxis (50 mg/kg) is common practice and is not in the book.'},
+{n:'Ciprofloxacin',c:'Antibiotic',p:'IV 10–20 mg/kg/day ÷ q12h; oral 20–40 mg/kg/day ÷ q12h (max 800 mg/day)',a:'400 mg IV q8–12h',r:['Usual dose','CrCl 30–50: q12h; <30: q18–24h','Usual dose q24h'],h:'Dose after HD',nt:'QT prolongation; tendon toxicity.',b:'book',pg:67},
+{n:'Clindamycin',c:'Antibiotic',p:'IV 20–40 mg/kg/day ÷ q6–8h; oral 20–30 mg/kg/day',a:'600 mg IV q8h',r:null,b:'book',pg:69},
+{n:'Cloxacillin / flucloxacillin',c:'Antibiotic',p:'Cloxacillin 50–100 mg/kg/day; meningitis 200 mg/kg/day ÷ q4h (max 4 g/day)',a:'1–2 g IV q4–6h',r:['Usual dose','Usual dose','Max 4 g/day'],h:'Not removed; no supplement',b:'book',pg:73},
+{n:'Colistin (CMS)',c:'Antibiotic',p:'75,000–150,000 IU/kg/day ÷ q8h',a:'9 MIU load, then 4.5 MIU q12h',r:['Usual dose','4.5–7.5 MIU/day ÷ q12h (after full load)','3.5 MIU/day ÷ q12h'],h:'Extra 1–2 MIU after HD',nt:'Nephro- and neurotoxic; loading dose is not reduced.',b:'notin',bn:'The book lists only oral colistin sulfate, not IV colistimethate.'},
+{n:'Cotrimoxazole',c:'Antibiotic',p:'5–8 mg/kg/day (TMP) ÷ q12h; PJP treatment 20 mg/kg/day (TMP) ÷ q6–8h; PJP prophylaxis 5 mg/kg/day (TMP) 3 days a week',a:'160/800 mg q12h',r:['Usual dose','CrCl 15–30: 50% dose','Avoid (<15)'],h:'Dose after HD if essential',nt:'Hyperkalaemia, rising creatinine.',b:'book',pg:76},
+{n:'Daptomycin',c:'Antibiotic',p:'Age-based 6–12 mg/kg q24h',a:'6–10 mg/kg q24h',r:['q24h','CrCl <30: q48h','q48h'],h:'q48h after HD',nt:'Check CK weekly; not for pneumonia.',b:'notin',bn:'The book gives adult doses only.'},
+{n:'Doxycycline',c:'Antibiotic',p:'≥8 yr: 2–5 mg/kg/day ÷ q12h',a:'100 mg q12h',r:null,b:'book',pg:79},
+{n:'Gentamicin',c:'Antibiotic',p:'5–7.5 mg/kg/day',a:'5–7 mg/kg q24h; synergy 1 mg/kg q8h',r:['Usual dose; levels','Extend interval q36–48h by levels','q48–72h by levels'],h:'Dose after HD by pre-HD level',nt:'Trough <1 mg/L for once-daily dosing.',b:'book',pg:60},
+{n:'Imipenem-cilastatin',c:'Antibiotic',p:'60–100 mg/kg/day (imipenem) ÷ q6h',a:'500 mg IV q6h',r:['Usual dose','250–500 mg q6–12h','Avoid unless on dialysis'],h:'Dose after HD',nt:'Seizure risk rises with renal failure.',b:'book',pg:75},
+{n:'Levofloxacin',c:'Antibiotic',p:'10 mg/kg once daily (max 500 mg/day)',a:'750 mg q24h',r:['Usual dose','CrCl 20–49: 750 mg q48h','750 mg once, then 500 mg q48h'],h:'As for <10',nt:'QT prolongation.',b:'book',pg:67},
+{n:'Linezolid',c:'Antibiotic',p:'20 mg/kg/day ÷ q12h',a:'600 mg q12h',r:null,h:'Give after HD',nt:'Thrombocytopenia beyond 2 weeks; serotonin syndrome.',b:'book',pg:79,bn:'Many other references use 10 mg/kg q8h under 12 years; the book gives that schedule for MDR-TB under 5 years.'},
+{n:'Meropenem',c:'Antibiotic',p:'60 mg/kg/day ÷ q8h; meningitis 40 mg/kg/dose q8h; neonatal sepsis 20 mg/kg q12h',a:'1 g q8h (2 g q8h CNS/severe)',r:['Usual dose','CrCl 26–50: q12h; 10–25: half dose q12h','Half dose q24h'],h:'Dose after HD',nt:'Extended 3 h infusion for resistant organisms.',b:'book',pg:76},
+{n:'Metronidazole',c:'Antibiotic',p:'Anaerobic infection 20 mg/kg/day ÷ q6h IV or oral',a:'500 mg IV q8h',r:['Usual dose','Usual dose','Usual dose (consider q12h)'],h:'Dose after HD',nt:'Reduce in severe hepatic failure.',b:'book',pg:133},
+{n:'Piperacillin-tazobactam',c:'Antibiotic',p:'300–400 mg/kg/day (piperacillin) ÷ q6–8h',a:'4.5 g q6–8h',r:['Usual dose','CrCl 20–40: 3.375 g q6h (2.25 g q6h for non-severe)','2.25 g q8h (q6h for pneumonia)'],h:'2.25 g q12h + 0.75 g after HD',b:'book',pg:74},
+{n:'Polymyxin B',c:'Antibiotic',p:'1.5–2.5 mg/kg/day ÷ q12h',a:'2.5 mg/kg load, then 1.5 mg/kg q12h',r:null,nt:'Not renally cleared; nephrotoxic. Dose in mg: 1 mg = 10,000 IU.',b:'notin'},
+{n:'Teicoplanin',c:'Antibiotic',p:'10 mg/kg q12h × 3 doses, then 10 mg/kg q24h',a:'6–12 mg/kg q12h × 3, then q24h',r:['Usual dose','From day 4: half dose daily or full dose q48h','From day 4: one third dose daily or full dose q72h'],h:'As for <10',nt:'Loading doses are not reduced.',b:'book',pg:80},
+{n:'Tigecycline',c:'Antibiotic',p:'1.5 mg/kg once (max 100 mg), then 1 mg/kg/day; safety in children not established',a:'100 mg, then 50 mg q12h',r:null,nt:'Reduce maintenance in severe hepatic failure.',b:'book',pg:81},
+{n:'Vancomycin',c:'Antibiotic',p:'40 mg/kg/day ÷ q6h; CNS infection 60 mg/kg/day ÷ q6h',a:'15–20 mg/kg q8–12h (load 20–25 mg/kg)',r:['q8–12h by levels','15 mg/kg q24h by levels','Load, then by levels'],h:'Load 20–25 mg/kg, then 5–10 mg/kg after HD by pre-HD level',nt:'Target trough 10–15 (15–20 serious) or AUC 400–600. Infuse ≥60 min per g.',b:'book',pg:81},
 // ---------- Antifungals / antivirals ----------
-{n:'Aciclovir (IV)',c:'Antifungal / antiviral',p:'10–20 mg/kg q8h',a:'5–10 mg/kg q8h',r:['q8h','CrCl 25–50: q12h; 10–25: q24h','50% dose q24h'],h:'Dose after HD',nt:'Hydrate well; crystal nephropathy.'},
-{n:'Amphotericin B liposomal',c:'Antifungal / antiviral',p:'3–5 mg/kg q24h',a:'3–5 mg/kg q24h',r:null,nt:'No adjustment but nephrotoxic; monitor K and Mg.'},
-{n:'Caspofungin',c:'Antifungal / antiviral',p:'70 mg/m² day 1, then 50 mg/m² q24h',a:'70 mg, then 50 mg q24h',r:null,nt:'35 mg/day in moderate hepatic impairment.'},
-{n:'Fluconazole',c:'Antifungal / antiviral',p:'6–12 mg/kg q24h (load 12–25 mg/kg)',a:'800 mg load, then 400 mg q24h',r:['Usual dose','50% of maintenance (full load)','50% of maintenance'],h:'Full dose after each HD'},
-{n:'Ganciclovir',c:'Antifungal / antiviral',p:'5 mg/kg q12h',a:'5 mg/kg q12h',r:['CrCl 50–69: 2.5 mg/kg q12h','CrCl 25–49: 2.5 mg/kg q24h; 10–24: 1.25 mg/kg q24h','1.25 mg/kg 3×/week'],h:'1.25 mg/kg after each HD',nt:'Myelosuppression.'},
-{n:'Micafungin',c:'Antifungal / antiviral',p:'2–4 mg/kg q24h',a:'100 mg q24h',r:null},
-{n:'Voriconazole',c:'Antifungal / antiviral',p:'9 mg/kg q12h × 2, then 8 mg/kg q12h (2–12 yr)',a:'6 mg/kg q12h × 2, then 4 mg/kg q12h',r:['Usual dose','IV: avoid if CrCl <50 (vehicle accumulates); oral unchanged','Use oral'],nt:'Check trough 1–5.5 mg/L; many interactions.'},
+{n:'Aciclovir (IV)',c:'Antifungal / antiviral',p:'20 mg/kg q8h (neonatal HSV; encephalitis 1 month–12 yr); ≥12 yr 10 mg/kg q8h',a:'5–10 mg/kg q8h',r:['q8h','CrCl 25–50: q12h; 10–25: q24h','50% dose q24h'],h:'Dose after HD',nt:'Hydrate well; crystal nephropathy.',b:'book',pg:150},
+{n:'Amphotericin B liposomal',c:'Antifungal / antiviral',p:'1–3 mg/kg/day IV',a:'3–5 mg/kg q24h',r:null,nt:'No adjustment but nephrotoxic; monitor K and Mg.',b:'book',pg:102,bn:'Book adult dose 3–5 mg/kg/day; many references also use 3–5 mg/kg/day in children with invasive fungal infection.'},
+{n:'Caspofungin',c:'Antifungal / antiviral',p:'70 mg/m² day 1, then 50 mg/m² q24h',a:'70 mg, then 50 mg q24h',r:null,nt:'35 mg/day in moderate hepatic impairment.',b:'notin'},
+{n:'Fluconazole',c:'Antifungal / antiviral',p:'Invasive candidiasis 6–12 mg/kg/day once daily; mucosal 6 mg/kg on day 1, then 3–6 mg/kg/day',a:'800 mg load, then 400 mg q24h',r:['Usual dose','50% of maintenance (full load)','50% of maintenance'],h:'Full dose after each HD',b:'book',pg:102},
+{n:'Ganciclovir',c:'Antifungal / antiviral',p:'5 mg/kg q12h',a:'5 mg/kg q12h',r:['CrCl 50–69: 2.5 mg/kg q12h','CrCl 25–49: 2.5 mg/kg q24h; 10–24: 1.25 mg/kg q24h','1.25 mg/kg 3×/week'],h:'1.25 mg/kg after each HD',nt:'Myelosuppression.',b:'differs',pg:152,bn:'The book prints induction as 10 mg/kg q12h; most references give 5 mg/kg q12h (10 mg/kg/day). Dose shown is the standard one; confirm.'},
+{n:'Micafungin',c:'Antifungal / antiviral',p:'1.5–3 mg/kg/day once daily, up to 4–8 mg/kg/day',a:'100 mg q24h',r:null,b:'book',pg:105},
+{n:'Voriconazole',c:'Antifungal / antiviral',p:'9 mg/kg q12h × 2, then 8 mg/kg q12h (2–12 yr)',a:'6 mg/kg q12h × 2, then 4 mg/kg q12h',r:['Usual dose','IV: avoid if CrCl <50 (vehicle accumulates); oral unchanged','Use oral'],nt:'Check trough 1–5.5 mg/L; many interactions.',b:'book',pg:106},
 // ---------- Cardiac ----------
-{n:'Adenosine',c:'Cardiac',p:'0.1 mg/kg (max 6 mg), then 0.2 mg/kg (max 12 mg)',a:'6 mg, then 12 mg, then 12 mg',r:null,nt:'Reduce to a third after heart transplant or via central line.'},
-{n:'Amiodarone',c:'Cardiac',p:'5 mg/kg over 30–60 min; 5–15 mcg/kg/min',a:'150–300 mg load; 1 mg/min × 6 h, then 0.5 mg/min',r:null,nt:'Not dialysed. Thyroid, liver, QT; interacts with warfarin and digoxin.'},
-{n:'Atenolol',c:'Cardiac',p:'0.5–1 mg/kg/day (max 2 mg/kg)',a:'25–100 mg/day',r:['Usual dose','CrCl 15–35: max 50 mg/day','Max 25 mg/day (or 50 mg alternate days)'],h:'Give after HD'},
-{n:'Captopril',c:'Cardiac',p:'0.1–0.5 mg/kg/dose q8h (max 2 mg/kg/dose)',a:'6.25–50 mg q8h',r:['Usual dose','75% dose','50% dose'],h:'Dose after HD',nt:'Hyperkalaemia; start low after AKI.'},
-{n:'Digoxin',c:'Cardiac',p:'Load (TDD) 30–40 mcg/kg in 3 doses; maintenance 8–10 mcg/kg/day ÷ q12h (age-dependent; lower in neonates)',a:'Load 0.5 mg, then 0.25 mg q6h to 1 mg; maintenance 62.5–250 mcg/day',r:['Usual dose; levels','25–75% dose or q36h','10–25% dose or q48h'],h:'Not dialysed; by level',nt:'Target level 0.5–1 ng/mL. Toxicity worse with low K and Mg; amiodarone doubles levels.'},
-{n:'Dobutamine',c:'Cardiac',p:'2.5–10 mcg/kg/min (max 20)',a:'2.5–10 mcg/kg/min (max 20)',r:null},
-{n:'Dopamine',c:'Cardiac',p:'2–10 mcg/kg/min (max 20)',a:'2–10 mcg/kg/min (max 20)',r:null,nt:'No renal-protective effect.'},
-{n:'Adrenaline (infusion)',c:'Cardiac',p:'0.01–0.1 mcg/kg/min (to 0.3)',a:'0.01–0.1 mcg/kg/min (to 0.3)',r:null},
-{n:'Noradrenaline',c:'Cardiac',p:'0.02–0.5 mcg/kg/min',a:'0.02–0.5 mcg/kg/min',r:null},
-{n:'Vasopressin',c:'Cardiac',p:'0.0003–0.002 U/kg/min',a:'0.01–0.04 U/min',r:null},
-{n:'Enalapril',c:'Cardiac',p:'0.1 mg/kg/day, titrate to 0.5 mg/kg/day ÷ q12–24h',a:'2.5–20 mg q12h',r:['Usual dose','Start 2.5 mg/day (child 0.05 mg/kg); titrate','2.5 mg on dialysis days'],h:'Give after HD',nt:'Start only once renal function is stable post-op.'},
-{n:'Esmolol',c:'Cardiac',p:'Load 0.5 mg/kg; 50–300 mcg/kg/min',a:'Load 0.5 mg/kg; 50–300 mcg/kg/min',r:null},
-{n:'Furosemide',c:'Cardiac',p:'0.5–1 mg/kg IV q6–12h; infusion 0.05–0.3 mg/kg/h',a:'20–40 mg IV; infusion 5–20 mg/h',r:['Usual dose','Higher doses often needed','High doses needed; may be ineffective'],h:'Not dialysed',nt:'Ototoxic with rapid high boluses (≤4 mg/min).'},
-{n:'Hydralazine',c:'Cardiac',p:'0.1–0.2 mg/kg IV q4–6h (max 20 mg)',a:'5–10 mg IV q4–6h',r:['Usual dose','q8h','q8–16h (fast acetylators) or q12–24h (slow)']},
-{n:'Levosimendan',c:'Cardiac',p:'0.05–0.2 mcg/kg/min for 24 h',a:'0.05–0.2 mcg/kg/min for 24 h',r:['Usual dose','Use with caution (CrCl 30–50)','Not recommended (CrCl <30)'],nt:'Active metabolite persists ~1 week.'},
-{n:'Lignocaine (lidocaine)',c:'Cardiac',p:'1 mg/kg; 20–50 mcg/kg/min',a:'1–1.5 mg/kg; 1–4 mg/min',r:null,nt:'Reduce in hepatic failure and low cardiac output.'},
-{n:'Metoprolol',c:'Cardiac',p:'0.1 mg/kg IV (max 5 mg); oral 1–2 mg/kg/day',a:'2.5–5 mg IV; 25–100 mg oral q12h',r:null},
-{n:'Milrinone',c:'Cardiac',p:'0.25–0.75 mcg/kg/min',a:'0.25–0.75 mcg/kg/min',r:['Usual dose','Max 0.43 (CrCl 50) falling to 0.23 mcg/kg/min (CrCl 10)','Max 0.2 mcg/kg/min'],h:'Max 0.2 mcg/kg/min',nt:'Omit load in renal failure; hypotension.'},
-{n:'Procainamide',c:'Cardiac',p:'15 mg/kg over 30–60 min; 20–80 mcg/kg/min',a:'15–17 mg/kg load; 1–4 mg/min',r:['Usual dose','Reduce infusion 25–50%','Avoid or reduce 50–75%; levels'],nt:'Active metabolite NAPA accumulates.'},
-{n:'Propranolol',c:'Cardiac',p:'0.5–1 mg/kg q6–8h oral (TOF spells up to 4–6 mg/kg/day)',a:'10–40 mg q6–8h',r:null},
-{n:'Sildenafil',c:'Cardiac',p:'0.5–1 mg/kg q6–8h oral; IV 0.25–0.5 mg/kg q6–8h',a:'20 mg q8h',r:['Usual dose','Usual dose','Start lowest dose'],nt:'Avoid with nitrates; hypotension.'},
-{n:'Sodium nitroprusside',c:'Cardiac',p:'0.3–5 mcg/kg/min',a:'0.3–5 mcg/kg/min',r:['Usual dose','Keep ≤2 mcg/kg/min; limit duration','Thiocyanate accumulates; avoid prolonged use'],nt:'Monitor lactate and acid–base for cyanide toxicity.'},
-{n:'Sotalol',c:'Cardiac',p:'2–8 mg/kg/day ÷ q8–12h (age-dependent)',a:'80–160 mg q12h',r:['q12h','CrCl 30–59: q24h; 10–29: q36–48h','Avoid'],nt:'QT prolongation; start in hospital.'},
-{n:'Spironolactone',c:'Cardiac',p:'1–3 mg/kg/day',a:'25–50 mg/day',r:['Usual dose','Use with caution; check K','Avoid'],nt:'Hyperkalaemia with ACE inhibitors.'},
-{n:'Acetazolamide',c:'Cardiac',p:'5 mg/kg/dose q8–24h',a:'250–500 mg q8–24h',r:['q6–8h','q12h','Avoid']},
-{n:'Hydrochlorothiazide / chlorothiazide',c:'Cardiac',p:'Chlorothiazide 2–4 mg/kg IV q12h',a:'HCTZ 12.5–50 mg/day',r:['Usual dose','Less effective below 30','Ineffective alone'],nt:'Combine with loop diuretic for resistance.'},
+{n:'Adenosine',c:'Cardiac',p:'0.05–0.1 mg/kg (max 6 mg) rapid bolus, then 0.2 mg/kg (max 12 mg) every 2–5 min; total max 0.25 mg/kg or 30 mg',a:'6 mg, then 12 mg, then 12 mg',r:null,nt:'Reduce to a third after heart transplant or via central line.',b:'book',pg:234},
+{n:'Amiodarone',c:'Cardiac',p:'IV load 5 mg/kg over 60 min; oral 10–20 mg/kg/day ÷ q12h × 7–10 days, then 5–10 mg/kg/day',a:'150–300 mg load; 1 mg/min × 6 h, then 0.5 mg/min',r:null,nt:'Not dialysed. Thyroid, liver, QT; interacts with warfarin and digoxin.',b:'book',pg:56,bn:'The IV maintenance infusion (5–15 mcg/kg/min) is not given in the book.'},
+{n:'Atenolol',c:'Cardiac',p:'0.5–2 mg/kg/day once daily',a:'25–100 mg/day',r:['Usual dose','CrCl 15–35: max 50 mg/day','Max 25 mg/day (or 50 mg alternate days)'],h:'Give after HD',b:'book',pg:113},
+{n:'Captopril',c:'Cardiac',p:'Infants 0.1–0.3 mg/kg/dose q6–24h; children 0.3–0.5 mg/kg/dose q8–12h; max 6 mg/kg/day',a:'6.25–50 mg q8h',r:['Usual dose','75% dose','50% dose'],h:'Dose after HD',nt:'Hyperkalaemia; start low after AKI.',b:'book',pg:203},
+{n:'Digoxin',c:'Cardiac',p:'Oral digitalizing dose: preterm 20, term 30, <2 yr 40–50, 2–10 yr 30–40 mcg/kg; >10 yr 0.75–1.5 mg (IV = 2/3). Give ½, then ¼ at 8 h and ¼ at 16 h; daily maintenance ≈ ¼ of digitalizing dose',a:'Load 0.5 mg, then 0.25 mg q6h to 1 mg; maintenance 62.5–250 mcg/day',r:['Usual dose; levels','25–75% dose or q36h','10–25% dose or q48h'],h:'Not dialysed; by level',nt:'Target level 0.5–1 ng/mL. Toxicity worse with low K and Mg; amiodarone doubles levels.',b:'book',pg:166},
+{n:'Dobutamine',c:'Cardiac',p:'2–20 mcg/kg/min',a:'2.5–10 mcg/kg/min (max 20)',r:null,b:'book',pg:167},
+{n:'Dopamine',c:'Cardiac',p:'Start 5 mcg/kg/min, increase to max 20 mcg/kg/min',a:'2–10 mcg/kg/min (max 20)',r:null,nt:'No renal-protective effect.',b:'book',pg:167},
+{n:'Adrenaline (infusion)',c:'Cardiac',p:'0.01–0.1 mcg/kg/min (to 0.3)',a:'0.01–0.1 mcg/kg/min (to 0.3)',r:null,b:'notin',bn:'The book gives only the arrest dose (0.01 mg/kg = 0.1 mL/kg of 1:10,000) and IM dose, not an infusion rate.'},
+{n:'Noradrenaline',c:'Cardiac',p:'0.05–0.1 mcg/kg/min, titrate (max 2 mcg/kg/min)',a:'0.02–0.5 mcg/kg/min',r:null,b:'book',pg:168},
+{n:'Vasopressin',c:'Cardiac',p:'Vasodilatory shock 0.3–2 mU/kg/min (0.0003–0.002 U/kg/min); limited data in children',a:'0.01–0.04 U/min',r:null,b:'book',pg:178},
+{n:'Enalapril',c:'Cardiac',p:'0.08–0.6 mg/kg/day ÷ q12–24h; start 0.08 mg/kg once daily (max 5 mg/dose)',a:'2.5–20 mg q12h',r:['Usual dose','Start 2.5 mg/day (child 0.05 mg/kg); titrate','2.5 mg on dialysis days'],h:'Give after HD',nt:'Start only once renal function is stable post-op.',b:'book',pg:115},
+{n:'Esmolol',c:'Cardiac',p:'Load 0.5 mg/kg; 50–300 mcg/kg/min',a:'Load 0.5 mg/kg; 50–300 mcg/kg/min',r:null,b:'notin'},
+{n:'Furosemide',c:'Cardiac',p:'1–2 mg/kg/dose IV or oral (up to 6 mg/kg/day); infusion 0.1–1 mg/kg/h',a:'20–40 mg IV; infusion 5–20 mg/h',r:['Usual dose','Higher doses often needed','High doses needed; may be ineffective'],h:'Not dialysed',nt:'Ototoxic with rapid high boluses (≤4 mg/min).',b:'book',pg:170},
+{n:'Hydralazine',c:'Cardiac',p:'IV 0.1–0.5 mg/kg/dose q6–8h (max 2 mg/kg/dose); oral 0.25–1 mg/kg/dose (max 7 mg/kg/day)',a:'5–10 mg IV q4–6h',r:['Usual dose','q8h','q8–16h (fast acetylators) or q12–24h (slow)'],b:'book',pg:203},
+{n:'Levosimendan',c:'Cardiac',p:'Limited data in children; book gives adult regimen: load 6–24 mcg/kg over 10 min, then 0.05–0.2 mcg/kg/min',a:'0.05–0.2 mcg/kg/min for 24 h',r:['Usual dose','Use with caution (CrCl 30–50)','Not recommended (CrCl <30)'],nt:'Active metabolite persists ~1 week.',b:'book',pg:167},
+{n:'Lignocaine (lidocaine)',c:'Cardiac',p:'0.5–1 mg/kg IV bolus q5 min (max total 5 mg/kg), then 20–50 mcg/kg/min',a:'1–1.5 mg/kg; 1–4 mg/min',r:null,nt:'Reduce in hepatic failure and low cardiac output.',b:'book',pg:57},
+{n:'Metoprolol',c:'Cardiac',p:'Oral 1–2 mg/kg/day ÷ q12h (max 6 mg/kg/day or 200 mg); cyanotic spell 0.1 mg/kg IV over 1–2 min, repeat q5–10 min',a:'2.5–5 mg IV; 25–100 mg oral q12h',r:null,b:'book',pg:117},
+{n:'Milrinone',c:'Cardiac',p:'Load 50–75 mcg/kg over 10–60 min, then 0.25–0.75 mcg/kg/min',a:'0.25–0.75 mcg/kg/min',r:['Usual dose','Max 0.43 (CrCl 50) falling to 0.23 mcg/kg/min (CrCl 10)','Max 0.2 mcg/kg/min'],h:'Max 0.2 mcg/kg/min',nt:'Omit load in renal failure; hypotension.',b:'book',pg:168},
+{n:'Procainamide',c:'Cardiac',p:'Load 3–6 mg/kg over 30–60 min (max 15 mg/kg), then 20–80 mcg/kg/min',a:'15–17 mg/kg load; 1–4 mg/min',r:['Usual dose','Reduce infusion 25–50%','Avoid or reduce 50–75%; levels'],nt:'Active metabolite NAPA accumulates.',b:'book',pg:58},
+{n:'Propranolol',c:'Cardiac',p:'Hypertension 0.5–1 mg/kg/day ÷ q6–12h (max 4 mg/kg/day); spells or arrhythmia 2–6 mg/kg/day ÷ q6–8h; IV 0.01–0.1 mg/kg over 10 min',a:'10–40 mg q6–8h',r:null,b:'book',pg:118},
+{n:'Sildenafil',c:'Cardiac',p:'0.5–2 mg/kg/dose q6–12h oral; IV load 0.4 mg/kg over 3 h, then 1.6 mg/kg/day infusion',a:'20 mg q8h',r:['Usual dose','Usual dose','Start lowest dose'],nt:'Avoid with nitrates; hypotension.',b:'book',pg:226},
+{n:'Sodium nitroprusside',c:'Cardiac',p:'Start 0.3–0.5 mcg/kg/min, titrate q5 min (max 10 mcg/kg/min)',a:'0.3–5 mcg/kg/min',r:['Usual dose','Keep ≤2 mcg/kg/min; limit duration','Thiocyanate accumulates; avoid prolonged use'],nt:'Monitor lactate and acid–base for cyanide toxicity.',b:'book',pg:205},
+{n:'Sotalol',c:'Cardiac',p:'2–8 mg/kg/day ÷ q8–12h (age-dependent)',a:'80–160 mg q12h',r:['q12h','CrCl 30–59: q24h; 10–29: q36–48h','Avoid'],nt:'QT prolongation; start in hospital.',b:'notin'},
+{n:'Spironolactone',c:'Cardiac',p:'2–3 mg/kg/day once daily (antihypertensive 1–3.3 mg/kg/day)',a:'25–50 mg/day',r:['Usual dose','Use with caution; check K','Avoid'],nt:'Hyperkalaemia with ACE inhibitors.',b:'book',pg:171},
+{n:'Acetazolamide',c:'Cardiac',p:'Diuretic 5 mg/kg/day ÷ q12–24h',a:'250–500 mg q8–24h',r:['q6–8h','q12h','Avoid'],b:'book',pg:169},
+{n:'Hydrochlorothiazide / chlorothiazide',c:'Cardiac',p:'Hydrochlorothiazide 1–2 mg/kg/day ÷ q12h (chlorothiazide dose is 10× HCTZ)',a:'HCTZ 12.5–50 mg/day',r:['Usual dose','Less effective below 30','Ineffective alone'],nt:'Combine with loop diuretic for resistance.',b:'book',pg:171},
 // ---------- Anticoagulation & haemostasis ----------
-{n:'Argatroban',c:'Anticoagulation',p:'0.75 mcg/kg/min, titrate to aPTT',a:'0.5–2 mcg/kg/min',r:null,nt:'Reduce in hepatic failure; raises INR.'},
-{n:'Aspirin',c:'Anticoagulation',p:'3–5 mg/kg/day (antiplatelet)',a:'75–150 mg/day',r:['Usual dose','Usual dose','Avoid if possible']},
-{n:'Bivalirudin',c:'Anticoagulation',p:'0.125 mg/kg/h, titrate to aPTT',a:'0.15 mg/kg/h (HIT), titrate to aPTT',r:['Usual dose','About 0.03–0.1 mg/kg/h','0.03–0.05 mg/kg/h'],h:'0.03–0.07 mg/kg/h'},
-{n:'Clopidogrel',c:'Anticoagulation',p:'0.2 mg/kg/day',a:'75 mg/day',r:null},
-{n:'Enoxaparin',c:'Anticoagulation',p:'Treatment: <2 months 1.5 mg/kg q12h; ≥2 months 1 mg/kg q12h',a:'Treatment 1 mg/kg q12h; prophylaxis 40 mg/day',r:['Usual dose','CrCl <30: 1 mg/kg q24h (prophylaxis 20 mg/day)','Avoid; use UFH'],nt:'Anti-Xa 0.5–1 U/mL 4 h after dose.'},
-{n:'Heparin (UFH)',c:'Anticoagulation',p:'20 U/kg/h (infants 28), titrate',a:'12–18 U/kg/h, titrate',r:null,nt:'Preferred anticoagulant in renal failure. Watch for HIT days 5–10.'},
-{n:'Tranexamic acid',c:'Anticoagulation',p:'10–30 mg/kg, then 5–10 mg/kg/h',a:'1–2 g (10–15 mg/kg), then 1–2 mg/kg/h',r:['Usual dose','Cr 1.4–2.8 mg/dL: 10 mg/kg q12h; 2.8–5.7: q24h','5 mg/kg q24h (or halve infusion)'],nt:'Seizures with high dose and renal failure.'},
-{n:'Warfarin',c:'Anticoagulation',p:'0.1–0.2 mg/kg load, then by INR',a:'2–5 mg/day, then by INR',r:null,nt:'Many interactions (amiodarone, antibiotics).'},
+{n:'Argatroban',c:'Anticoagulation',p:'0.75 mcg/kg/min, titrate to aPTT',a:'0.5–2 mcg/kg/min',r:null,nt:'Reduce in hepatic failure; raises INR.',b:'notin'},
+{n:'Aspirin',c:'Anticoagulation',p:'Antiplatelet 3–5 mg/kg/day once daily; stop 1 week before surgery',a:'75–150 mg/day',r:['Usual dose','Usual dose','Avoid if possible'],b:'book',pg:38},
+{n:'Bivalirudin',c:'Anticoagulation',p:'0.125 mg/kg/h, titrate to aPTT',a:'0.15 mg/kg/h (HIT), titrate to aPTT',r:['Usual dose','About 0.03–0.1 mg/kg/h','0.03–0.05 mg/kg/h'],h:'0.03–0.07 mg/kg/h',b:'notin'},
+{n:'Clopidogrel',c:'Anticoagulation',p:'0.2 mg/kg/day',a:'75 mg/day',r:null,b:'notin'},
+{n:'Enoxaparin',c:'Anticoagulation',p:'<2 months: treatment 1.5 mg/kg q12h, prophylaxis 0.75 mg/kg q12h; ≥2 months: treatment 1 mg/kg q12h, prophylaxis 0.5 mg/kg q12h',a:'Treatment 1 mg/kg q12h; prophylaxis 40 mg/day',r:['Usual dose','CrCl <30: 1 mg/kg q24h (prophylaxis 20 mg/day)','Avoid; use UFH'],nt:'Anti-Xa 0.5–1 U/mL 4 h after dose.',b:'book',pg:84,bn:'For treatment under 2 months the book prints “1.5 mg/kg/day q 12 hourly”; other references give 1.5 mg/kg per dose. Confirm.'},
+{n:'Heparin (UFH)',c:'Anticoagulation',p:'Load 75 U/kg over 10 min, then 28 U/kg/h (<1 yr) or 20 U/kg/h (>1 yr); target anti-Xa 0.35–0.7 U/mL or aPTT 60–85 s',a:'12–18 U/kg/h, titrate',r:null,nt:'Preferred anticoagulant in renal failure. Watch for HIT days 5–10.',b:'book',pg:83},
+{n:'Tranexamic acid',c:'Anticoagulation',p:'10–30 mg/kg, then 5–10 mg/kg/h',a:'1–2 g (10–15 mg/kg), then 1–2 mg/kg/h',r:['Usual dose','Cr 1.4–2.8 mg/dL: 10 mg/kg q12h; 2.8–5.7: q24h','5 mg/kg q24h (or halve infusion)'],nt:'Seizures with high dose and renal failure.',b:'notin'},
+{n:'Warfarin',c:'Anticoagulation',p:'Day 1: 0.2 mg/kg (if INR 1–1.3); usual 0.05–0.34 mg/kg/day; target INR 2–3',a:'2–5 mg/day, then by INR',r:null,nt:'Many interactions (amiodarone, antibiotics).',b:'book',pg:84},
 // ---------- Sedation & analgesia ----------
-{n:'Cisatracurium',c:'Sedation & analgesia',p:'0.1–0.15 mg/kg; 1–3 mcg/kg/min',a:'0.15 mg/kg; 1–3 mcg/kg/min',r:null,nt:'Organ-independent elimination.'},
-{n:'Dexmedetomidine',c:'Sedation & analgesia',p:'0.2–1 mcg/kg/h',a:'0.2–1.4 mcg/kg/h',r:null,nt:'Reduce in hepatic failure; bradycardia.'},
-{n:'Fentanyl',c:'Sedation & analgesia',p:'1–2 mcg/kg; 0.5–3 mcg/kg/h',a:'25–100 mcg; 0.5–3 mcg/kg/h',r:['Usual dose','75% dose','50% dose']},
-{n:'Ketamine',c:'Sedation & analgesia',p:'1–2 mg/kg; 0.1–1 mg/kg/h',a:'1–2 mg/kg; 0.1–1 mg/kg/h',r:null},
-{n:'Midazolam',c:'Sedation & analgesia',p:'0.05–0.1 mg/kg; 0.05–0.2 mg/kg/h',a:'1–2 mg; 0.02–0.1 mg/kg/h',r:['Usual dose','Usual dose; monitor','50% dose (active metabolite accumulates)']},
-{n:'Morphine',c:'Sedation & analgesia',p:'0.05–0.1 mg/kg; 10–40 mcg/kg/h',a:'2–4 mg; 1–5 mg/h',r:['Usual dose','75% dose','50% dose; avoid infusion if possible'],nt:'Active metabolites accumulate; prefer fentanyl in AKI.'},
-{n:'Paracetamol (IV)',c:'Sedation & analgesia',p:'15 mg/kg q6h (<10 kg 7.5–10 mg/kg); max 60 mg/kg/day',a:'1 g q6h (max 4 g/day)',r:['q6h','CrCl <30: at least q6h, max 3 g/day','q8h']},
-{n:'Propofol',c:'Sedation & analgesia',p:'Avoid prolonged infusion',a:'0.5–4 mg/kg/h',r:null,nt:'Propofol infusion syndrome >4 mg/kg/h beyond 48 h.'},
-{n:'Rocuronium',c:'Sedation & analgesia',p:'0.6–1.2 mg/kg',a:'0.6–1.2 mg/kg',r:['Usual dose','Prolonged effect; reduce repeat doses','Prolonged effect; use cisatracurium'],nt:'Reversal: sugammadex 2–4 mg/kg (avoid if CrCl <30).'},
-{n:'Tramadol',c:'Sedation & analgesia',p:'1–2 mg/kg q6h (max 100 mg)',a:'50–100 mg q6–8h (max 400 mg/day)',r:['Usual dose','CrCl <30: q12h, max 200 mg/day','q12h, max 200 mg/day'],nt:'Seizure risk; serotonin syndrome.'},
-{n:'Vecuronium',c:'Sedation & analgesia',p:'0.1 mg/kg',a:'0.1 mg/kg',r:['Usual dose','Prolonged effect','Prolonged effect; prefer cisatracurium']},
+{n:'Cisatracurium',c:'Sedation & analgesia',p:'0.1–0.15 mg/kg; 1–3 mcg/kg/min',a:'0.15 mg/kg; 1–3 mcg/kg/min',r:null,nt:'Organ-independent elimination.',b:'notin'},
+{n:'Dexmedetomidine',c:'Sedation & analgesia',p:'0.2–1 mcg/kg/h',a:'0.2–1.4 mcg/kg/h',r:null,nt:'Reduce in hepatic failure; bradycardia.',b:'notin',bn:'The book gives only intranasal premedication for children (>2 yr: 1–2 mcg/kg) and the adult infusion (0.2–1 mcg/kg/h).'},
+{n:'Fentanyl',c:'Sedation & analgesia',p:'1–5 mcg/kg/dose IV q1–4h; infusion 1–5 mcg/kg/h',a:'25–100 mcg; 0.5–3 mcg/kg/h',r:['Usual dose','75% dose','50% dose'],b:'book',pg:185},
+{n:'Ketamine',c:'Sedation & analgesia',p:'0.5–2 mg/kg IV; sedation infusion 5–20 mcg/kg/min (0.3–1.2 mg/kg/h)',a:'1–2 mg/kg; 0.1–1 mg/kg/h',r:null,b:'book',pg:186},
+{n:'Midazolam',c:'Sedation & analgesia',p:'Sedation 0.05–0.15 mg/kg IV; infusion 0.5–3 mcg/kg/min in infants and children (0.2–1 mcg/kg/min neonates); status epilepticus 0.2 mg/kg, then 0.1–0.2 mg/kg/h',a:'1–2 mg; 0.02–0.1 mg/kg/h',r:['Usual dose','Usual dose; monitor','50% dose (active metabolite accumulates)'],b:'book',pg:91},
+{n:'Morphine',c:'Sedation & analgesia',p:'0.1–0.2 mg/kg/dose IV or SC q4h (max 15 mg); infusion 0.025–0.2 mg/kg/h (neonates 0.01–0.02 mg/kg/h)',a:'2–4 mg; 1–5 mg/h',r:['Usual dose','75% dose','50% dose; avoid infusion if possible'],nt:'Active metabolites accumulate; prefer fentanyl in AKI.',b:'book',pg:43},
+{n:'Paracetamol (IV)',c:'Sedation & analgesia',p:'15 mg/kg q6h (<10 kg 7.5–10 mg/kg); max 60 mg/kg/day',a:'1 g q6h (max 4 g/day)',r:['q6h','CrCl <30: at least q6h, max 3 g/day','q8h'],b:'differs',pg:44,bn:'The book gives the oral dose (10–15 mg/kg q4–6h, max 60 mg/kg/day), not an IV dose.'},
+{n:'Propofol',c:'Sedation & analgesia',p:'Avoid prolonged infusion',a:'0.5–4 mg/kg/h',r:null,nt:'Propofol infusion syndrome >4 mg/kg/h beyond 48 h.',b:'notin'},
+{n:'Rocuronium',c:'Sedation & analgesia',p:'0.6–1.2 mg/kg',a:'0.6–1.2 mg/kg',r:['Usual dose','Prolonged effect; reduce repeat doses','Prolonged effect; use cisatracurium'],nt:'Reversal: sugammadex 2–4 mg/kg (avoid if CrCl <30).',b:'notin'},
+{n:'Tramadol',c:'Sedation & analgesia',p:'1–2 mg/kg q4–6h; the book advises avoiding it below 14 yr',a:'50–100 mg q6–8h (max 400 mg/day)',r:['Usual dose','CrCl <30: q12h, max 200 mg/day','q12h, max 200 mg/day'],nt:'Seizure risk; serotonin syndrome.',b:'book',pg:45},
+{n:'Vecuronium',c:'Sedation & analgesia',p:'0.1 mg/kg',a:'0.1 mg/kg',r:['Usual dose','Prolonged effect','Prolonged effect; prefer cisatracurium'],b:'notin'},
 // ---------- GI, metabolic & other ----------
-{n:'Famotidine',c:'GI, metabolic & other',p:'0.5 mg/kg IV q12h',a:'20 mg IV q12h',r:['Usual dose','50% dose or q24h','50% dose q24–48h']},
-{n:'Hydrocortisone',c:'GI, metabolic & other',p:'1–2 mg/kg q6–8h (stress)',a:'50 mg q6h',r:null},
-{n:'Insulin (regular)',c:'GI, metabolic & other',p:'0.02–0.1 U/kg/h',a:'By protocol',r:['Usual','Requirements fall','Requirements fall ~50%; hypoglycaemia risk']},
-{n:'Levetiracetam',c:'GI, metabolic & other',p:'10–30 mg/kg q12h',a:'500–1500 mg q12h',r:['CrCl 50–80: 500–1000 mg q12h','CrCl 30–50: 250–750 mg q12h; <30: 250–500 mg q12h','250–500 mg q12h'],h:'500–1000 mg q24h + 250–500 mg after HD'},
-{n:'Magnesium sulphate',c:'GI, metabolic & other',p:'25–50 mg/kg (max 2 g)',a:'2 g over 15–20 min',r:['Usual dose','Reduce 50%; check levels','Avoid routine doses; levels'],nt:'Toxic above 4 mmol/L: loss of reflexes, respiratory depression.'},
-{n:'Metoclopramide',c:'GI, metabolic & other',p:'0.1–0.15 mg/kg q8h (max 10 mg)',a:'10 mg q8h',r:['Usual dose','CrCl <40: 50% dose','50% dose'],nt:'Extrapyramidal effects.'},
-{n:'Octreotide',c:'GI, metabolic & other',p:'1–4 mcg/kg/h (to 10)',a:'25–50 mcg/h',r:null,nt:'Chylothorax; hyperglycaemia, NEC in neonates.'},
-{n:'Ondansetron',c:'GI, metabolic & other',p:'0.15 mg/kg (max 4 mg) q8h',a:'4–8 mg q8h',r:null,nt:'QT prolongation.'},
-{n:'Pantoprazole',c:'GI, metabolic & other',p:'1 mg/kg q24h (max 40 mg)',a:'40 mg q24h (q12h for bleed)',r:null},
-{n:'Phenytoin / fosphenytoin',c:'GI, metabolic & other',p:'Load 20 mg/kg; 5 mg/kg/day',a:'Load 20 mg/kg; 100 mg q8h',r:['Usual dose','Usual dose; use free levels','Usual dose; use free levels'],nt:'Low albumin and uraemia raise the free fraction.'},
-{n:'Potassium chloride',c:'GI, metabolic & other',p:'0.25–0.5 mmol/kg/h central',a:'≤10 mmol/h peripheral; ≤20 mmol/h central',r:['Usual','Smaller aliquots; recheck K','Replace only for proven low K; recheck hourly']},
+{n:'Famotidine',c:'GI, metabolic & other',p:'1–2 mg/kg/day ÷ q8–12h',a:'20 mg IV q12h',r:['Usual dose','50% dose or q24h','50% dose q24–48h'],b:'book',pg:50},
+{n:'Hydrocortisone',c:'GI, metabolic & other',p:'Anti-inflammatory 2.5–10 mg/kg/day ÷ q6h; acute adrenal insufficiency 50 mg/m² IV, then 100 mg/m²/day',a:'50 mg q6h',r:null,b:'book',pg:175,bn:'Post-bypass vasoplegia dosing (1–2 mg/kg q6h) is common practice and is not in the book.'},
+{n:'Insulin (regular)',c:'GI, metabolic & other',p:'DKA: 0.05–0.1 U/kg/h infusion',a:'By protocol',r:['Usual','Requirements fall','Requirements fall ~50%; hypoglycaemia risk'],b:'book',pg:179},
+{n:'Levetiracetam',c:'GI, metabolic & other',p:'Start 10 mg/kg/day ÷ q12h, increase by 10 mg/kg every 2 weeks to 60 mg/kg/day',a:'500–1500 mg q12h',r:['CrCl 50–80: 500–1000 mg q12h','CrCl 30–50: 250–750 mg q12h; <30: 250–500 mg q12h','250–500 mg q12h'],h:'500–1000 mg q24h + 250–500 mg after HD',b:'book',pg:90},
+{n:'Magnesium sulphate',c:'GI, metabolic & other',p:'25–50 mg/kg (max 2 g)',a:'2 g over 15–20 min',r:['Usual dose','Reduce 50%; check levels','Avoid routine doses; levels'],nt:'Toxic above 4 mmol/L: loss of reflexes, respiratory depression.',b:'notin',bn:'The book does not give an antiarrhythmic dose; dose shown follows the CTVS ICU manual.'},
+{n:'Metoclopramide',c:'GI, metabolic & other',p:'0.1–0.2 mg/kg/dose q6–8h (max 0.8 mg/kg/day)',a:'10 mg q8h',r:['Usual dose','CrCl <40: 50% dose','50% dose'],nt:'Extrapyramidal effects.',b:'book',pg:98},
+{n:'Octreotide',c:'GI, metabolic & other',p:'1–4 mcg/kg/h (to 10)',a:'25–50 mcg/h',r:null,nt:'Chylothorax; hyperglycaemia, NEC in neonates.',b:'notin',bn:'The book gives octreotide only for hyperinsulinism (10–40 mcg/kg/day), not for chylothorax.'},
+{n:'Ondansetron',c:'GI, metabolic & other',p:'IV (>3 yr) 0.15–0.45 mg/kg/dose; oral <4 yr 2 mg, 4–11 yr 4 mg, >12 yr 8 mg',a:'4–8 mg q8h',r:null,nt:'QT prolongation.',b:'book',pg:99},
+{n:'Pantoprazole',c:'GI, metabolic & other',p:'15–40 kg: 20 mg once daily; >40 kg: 40 mg once daily',a:'40 mg q24h (q12h for bleed)',r:null,b:'book',pg:51},
+{n:'Phenytoin / fosphenytoin',c:'GI, metabolic & other',p:'Load 15–20 mg/kg (fosphenytoin as PE); maintenance fosphenytoin 4–6 mg/kg/day or phenytoin 5–10 mg/kg/day ÷ q12h',a:'Load 20 mg/kg; 100 mg q8h',r:['Usual dose','Usual dose; use free levels','Usual dose; use free levels'],nt:'Low albumin and uraemia raise the free fraction.',b:'book',pg:88},
+{n:'Potassium chloride',c:'GI, metabolic & other',p:'0.25–0.5 mmol/kg/h central',a:'≤10 mmol/h peripheral; ≤20 mmol/h central',r:['Usual','Smaller aliquots; recheck K','Replace only for proven low K; recheck hourly'],b:'differs',pg:224,bn:'The book gives only the oral dose (1–2 mEq/kg/day ÷ q8h); IV rates shown follow the CTVS ICU manual.'},
 // ---------- Added: oral cardiac & discharge ----------
-{n:'Ambrisentan',c:'Cardiac',p:'Limited data; specialist use',a:'5–10 mg q24h',r:null,nt:'Teratogenic; anaemia, oedema.'},
-{n:'Amlodipine',c:'Cardiac',p:'0.05–0.1 mg/kg/day (max 0.6 mg/kg/day or 10 mg)',a:'2.5–10 mg q24h',r:null,nt:'Reduce in hepatic failure.'},
-{n:'Bisoprolol',c:'Cardiac',p:'Limited data: 0.1–0.2 mg/kg/day',a:'1.25–10 mg q24h',r:['Usual dose','Usual dose','Max 10 mg/day (CrCl <20)']},
-{n:'Bosentan',c:'Cardiac',p:'2 mg/kg q12h (max 62.5 mg q12h)',a:'62.5 mg q12h × 4 weeks, then 125 mg q12h',r:null,nt:'Monthly LFTs; interacts with sildenafil, warfarin, hormonal contraception.'},
-{n:'Carvedilol',c:'Cardiac',p:'0.05–0.1 mg/kg q12h, titrate to 0.4–0.5 mg/kg q12h (max 25 mg)',a:'3.125–25 mg q12h',r:null,nt:'Start only when euvolaemic and off inotropes.'},
-{n:'Flecainide',c:'Cardiac',p:'1–3 mg/kg/day (50–100 mg/m²/day) ÷ q8–12h',a:'50–150 mg q12h',r:['Usual dose','CrCl <35: reduce 25–50%; levels','Reduce 50%; levels'],nt:'Avoid in structural heart disease and after MI; levels 0.2–1 mg/L.'},
-{n:'Ivabradine',c:'Cardiac',p:'≥6 months: 0.05 mg/kg q12h, titrate (max 0.2 mg/kg or 7.5 mg)',a:'2.5–7.5 mg q12h',r:['Usual dose','Usual dose','Caution (CrCl <15)'],nt:'Needs sinus rhythm; bradycardia, phosphenes.'},
-{n:'Losartan',c:'Cardiac',p:'≥6 yr: 0.7 mg/kg/day (max 50 mg)',a:'25–100 mg q24h',r:['Usual dose','Usual dose; monitor K and creatinine','Children: avoid (GFR <30); adults: caution'],nt:'Hyperkalaemia.'},
-{n:'Metolazone',c:'Cardiac',p:'0.2–0.4 mg/kg/day',a:'2.5–10 mg q24h',r:null,nt:'Still works at low GFR; marked hypokalaemia and hyponatraemia with loop diuretics.'},
-{n:'Propafenone',c:'Cardiac',p:'8–10 mg/kg/day (200–300 mg/m²/day) ÷ q8h',a:'150–300 mg q8h',r:null,nt:'Hepatic clearance; avoid in structural heart disease.'},
-{n:'Ramipril',c:'Cardiac',p:'Limited data: 0.05–0.1 mg/kg/day',a:'1.25–10 mg q24h',r:['Usual dose','CrCl <40: start 1.25 mg, max 5 mg/day','Start 1.25 mg, max 5 mg/day'],h:'Give after HD',nt:'Hyperkalaemia.'},
-{n:'Sacubitril/valsartan',c:'Cardiac',p:'≥1 yr: weight-based, start 1.6 mg/kg q12h',a:'24/26 mg q12h, titrate to 97/103 mg q12h',r:['Usual dose','eGFR <30: start 24/26 mg q12h','Start 24/26 mg q12h; caution'],nt:'Stop ACE inhibitor 36 h before; hyperkalaemia, hypotension.'},
-{n:'Torsemide',c:'Cardiac',p:'Limited paediatric data',a:'5–20 mg q24h (up to 200 mg)',r:null,nt:'Longer acting than furosemide; good oral bioavailability.'},
+{n:'Ambrisentan',c:'Cardiac',p:'Limited data; specialist use',a:'5–10 mg q24h',r:null,nt:'Teratogenic; anaemia, oedema.',b:'notin'},
+{n:'Amlodipine',c:'Cardiac',p:'0.05–0.5 mg/kg/day ÷ q12–24h',a:'2.5–10 mg q24h',r:null,nt:'Reduce in hepatic failure.',b:'book',pg:113},
+{n:'Bisoprolol',c:'Cardiac',p:'Limited data: 0.1–0.2 mg/kg/day',a:'1.25–10 mg q24h',r:['Usual dose','Usual dose','Max 10 mg/day (CrCl <20)'],b:'notin'},
+{n:'Bosentan',c:'Cardiac',p:'2 mg/kg q12h (max 62.5 mg q12h)',a:'62.5 mg q12h × 4 weeks, then 125 mg q12h',r:null,nt:'Monthly LFTs; interacts with sildenafil, warfarin, hormonal contraception.',b:'notin'},
+{n:'Carvedilol',c:'Cardiac',p:'0.05–0.1 mg/kg q12h, titrate to 0.4–0.5 mg/kg q12h (max 25 mg)',a:'3.125–25 mg q12h',r:null,nt:'Start only when euvolaemic and off inotropes.',b:'differs',pg:114,bn:'The book states the dose is not established in children; dose shown is from other paediatric references.'},
+{n:'Flecainide',c:'Cardiac',p:'1–3 mg/kg/day (50–100 mg/m²/day) ÷ q8–12h',a:'50–150 mg q12h',r:['Usual dose','CrCl <35: reduce 25–50%; levels','Reduce 50%; levels'],nt:'Avoid in structural heart disease and after MI; levels 0.2–1 mg/L.',b:'notin'},
+{n:'Ivabradine',c:'Cardiac',p:'≥6 months: 0.05 mg/kg q12h, titrate (max 0.2 mg/kg or 7.5 mg)',a:'2.5–7.5 mg q12h',r:['Usual dose','Usual dose','Caution (CrCl <15)'],nt:'Needs sinus rhythm; bradycardia, phosphenes.',b:'notin'},
+{n:'Losartan',c:'Cardiac',p:'>6 yr: 0.7–1.4 mg/kg once daily',a:'25–100 mg q24h',r:['Usual dose','Usual dose; monitor K and creatinine','Children: avoid (GFR <30); adults: caution'],nt:'Hyperkalaemia.',b:'book',pg:116},
+{n:'Metolazone',c:'Cardiac',p:'0.2–0.4 mg/kg/day once daily',a:'2.5–10 mg q24h',r:null,nt:'Still works at low GFR; marked hypokalaemia and hyponatraemia with loop diuretics.',b:'book',pg:171},
+{n:'Propafenone',c:'Cardiac',p:'8–10 mg/kg/day (200–300 mg/m²/day) ÷ q8h',a:'150–300 mg q8h',r:null,nt:'Hepatic clearance; avoid in structural heart disease.',b:'notin',bn:'The book gives adult doses only.'},
+{n:'Ramipril',c:'Cardiac',p:'Limited data: 0.05–0.1 mg/kg/day',a:'1.25–10 mg q24h',r:['Usual dose','CrCl <40: start 1.25 mg, max 5 mg/day','Start 1.25 mg, max 5 mg/day'],h:'Give after HD',nt:'Hyperkalaemia.',b:'differs',pg:119,bn:'The book states safety is not established in children.'},
+{n:'Sacubitril/valsartan',c:'Cardiac',p:'≥1 yr: weight-based, start 1.6 mg/kg q12h',a:'24/26 mg q12h, titrate to 97/103 mg q12h',r:['Usual dose','eGFR <30: start 24/26 mg q12h','Start 24/26 mg q12h; caution'],nt:'Stop ACE inhibitor 36 h before; hyperkalaemia, hypotension.',b:'notin'},
+{n:'Torsemide',c:'Cardiac',p:'Limited paediatric data',a:'5–20 mg q24h (up to 200 mg)',r:null,nt:'Longer acting than furosemide; good oral bioavailability.',b:'notin',bn:'The book gives adult doses only (10–20 mg daily).'},
 // ---------- Added: antimicrobials ----------
-{n:'Cefoperazone',c:'Antibiotic',p:'50–200 mg/kg/day ÷ q8–12h',a:'1–2 g q12h',r:null,nt:'Biliary excretion; reduce in hepatic failure; watch INR.'},
-{n:'Ceftazidime-avibactam',c:'Antibiotic',p:'≥6 months: 50/12.5 mg/kg q8h (max 2/0.5 g)',a:'2.5 g q8h over 2 h',r:['Usual dose','CrCl 31–50: 1.25 g q8h; 16–30: 0.94 g q12h','CrCl 6–15: 0.94 g q24h; ≤5: 0.94 g q48h'],h:'Dose after HD'},
-{n:'Ertapenem',c:'Antibiotic',p:'3 months–12 yr: 15 mg/kg q12h (max 1 g/day)',a:'1 g q24h',r:['Usual dose','CrCl ≤30: 500 mg q24h','500 mg q24h'],h:'500 mg q24h; extra 150 mg if given <6 h before HD',nt:'No Pseudomonas or Acinetobacter cover.'},
-{n:'Ethambutol',c:'Antibiotic',p:'15–25 mg/kg/day',a:'15–25 mg/kg/day',r:['Usual dose','CrCl <30: 15–25 mg/kg 3×/week','15–25 mg/kg 3×/week'],h:'Give after HD',nt:'Optic neuritis; check vision.'},
-{n:'Isoniazid',c:'Antibiotic',p:'10 mg/kg/day (7–15; max 300 mg)',a:'5 mg/kg/day (max 300 mg)',r:null,nt:'Hepatotoxic; give pyridoxine.'},
-{n:'Pyrazinamide',c:'Antibiotic',p:'30–40 mg/kg/day',a:'25 mg/kg/day',r:['Usual dose','CrCl <30: 25–35 mg/kg 3×/week','25–35 mg/kg 3×/week'],h:'Give after HD',nt:'Hepatotoxic; hyperuricaemia.'},
-{n:'Rifampicin',c:'Antibiotic',p:'10–20 mg/kg/day (max 600 mg)',a:'10 mg/kg/day (max 600 mg)',r:null,nt:'Strong enzyme inducer: lowers warfarin, tacrolimus, many others; hepatotoxic.'},
-{n:'Isavuconazole',c:'Antifungal / antiviral',p:'≥1 yr: 5.4 mg/kg (isavuconazole) q8h × 6, then q24h (max 200 mg)',a:'200 mg (372 mg prodrug) q8h × 6, then q24h',r:null,nt:'Shortens QT; fewer interactions than voriconazole.'},
-{n:'Oseltamivir',c:'Antifungal / antiviral',p:'<1 yr 3 mg/kg q12h; ≤15 kg 30 mg, 15–23 kg 45 mg, 23–40 kg 60 mg, >40 kg 75 mg q12h',a:'75 mg q12h × 5 days',r:['Usual dose','CrCl 30–60: 30 mg q12h; 10–30: 30 mg q24h','Not recommended'],h:'30 mg after each HD'},
-{n:'Valganciclovir',c:'Antifungal / antiviral',p:'mg = 7 × BSA × CrCl (Schwartz) q24h (max 900 mg)',a:'Induction 900 mg q12h; maintenance 900 mg q24h',r:['CrCl 40–59: 450 mg q12h / 450 mg q24h','CrCl 25–39: 450 mg q24h / q48h; 10–24: 450 mg q48h / twice weekly','Not recommended (use ganciclovir)'],nt:'Myelosuppression.'},
+{n:'Cefoperazone',c:'Antibiotic',p:'100–150 mg/kg/day IV in 2–3 doses',a:'1–2 g q12h',r:null,nt:'Biliary excretion; reduce in hepatic failure; watch INR.',b:'book',pg:63,bn:'Not for meningitis (poor CNS penetration).'},
+{n:'Ceftazidime-avibactam',c:'Antibiotic',p:'≥6 months: 50/12.5 mg/kg q8h (max 2/0.5 g)',a:'2.5 g q8h over 2 h',r:['Usual dose','CrCl 31–50: 1.25 g q8h; 16–30: 0.94 g q12h','CrCl 6–15: 0.94 g q24h; ≤5: 0.94 g q48h'],h:'Dose after HD',b:'notin'},
+{n:'Ertapenem',c:'Antibiotic',p:'3 months–13 yr: 15 mg/kg/dose IV q12h',a:'1 g q24h',r:['Usual dose','CrCl ≤30: 500 mg q24h','500 mg q24h'],h:'500 mg q24h; extra 150 mg if given <6 h before HD',nt:'No Pseudomonas or Acinetobacter cover.',b:'book',pg:75},
+{n:'Ethambutol',c:'Antibiotic',p:'15–25 mg/kg/day once daily (max 2 g/day)',a:'15–25 mg/kg/day',r:['Usual dose','CrCl <30: 15–25 mg/kg 3×/week','15–25 mg/kg 3×/week'],h:'Give after HD',nt:'Optic neuritis; check vision.',b:'book',pg:146},
+{n:'Isoniazid',c:'Antibiotic',p:'7–14 (usually 10) mg/kg/day once daily (max 300 mg)',a:'5 mg/kg/day (max 300 mg)',r:null,nt:'Hepatotoxic; give pyridoxine.',b:'book',pg:146},
+{n:'Pyrazinamide',c:'Antibiotic',p:'30–40 (usually 35) mg/kg/day once daily (max 2 g)',a:'25 mg/kg/day',r:['Usual dose','CrCl <30: 25–35 mg/kg 3×/week','25–35 mg/kg 3×/week'],h:'Give after HD',nt:'Hepatotoxic; hyperuricaemia.',b:'book',pg:148},
+{n:'Rifampicin',c:'Antibiotic',p:'10–20 (usually 15) mg/kg/day once daily (max 600 mg)',a:'10 mg/kg/day (max 600 mg)',r:null,nt:'Strong enzyme inducer: lowers warfarin, tacrolimus, many others; hepatotoxic.',b:'book',pg:148},
+{n:'Isavuconazole',c:'Antifungal / antiviral',p:'≥1 yr: 5.4 mg/kg (isavuconazole) q8h × 6, then q24h (max 200 mg)',a:'200 mg (372 mg prodrug) q8h × 6, then q24h',r:null,nt:'Shortens QT; fewer interactions than voriconazole.',b:'notin'},
+{n:'Oseltamivir',c:'Antifungal / antiviral',p:'<3 months 12 mg, 3–5 months 20 mg, 6–11 months 25 mg q12h; ≤15 kg 30 mg, 15–23 kg 45 mg, 23–40 kg 60 mg, >40 kg 75 mg q12h × 5 days',a:'75 mg q12h × 5 days',r:['Usual dose','CrCl 30–60: 30 mg q12h; 10–30: 30 mg q24h','Not recommended'],h:'30 mg after each HD',b:'book',pg:152},
+{n:'Valganciclovir',c:'Antifungal / antiviral',p:'mg = 7 × BSA × CrCl (Schwartz) q24h (max 900 mg)',a:'Induction 900 mg q12h; maintenance 900 mg q24h',r:['CrCl 40–59: 450 mg q12h / 450 mg q24h','CrCl 25–39: 450 mg q24h / q48h; 10–24: 450 mg q48h / twice weekly','Not recommended (use ganciclovir)'],nt:'Myelosuppression.',b:'differs',pg:153,bn:'The book prints CMV prophylaxis as 15–18 mg/kg/dose q6h, which differs from other references; dose shown is the standard formula. Confirm.'},
 // ---------- Added: neonatal & paediatric ----------
-{n:'Caffeine citrate',c:'Neonatal & paediatric',p:'Load 20 mg/kg, then 5–10 mg/kg q24h',a:'—',r:['Usual dose','Caution; consider lower maintenance','Reduce; levels'],nt:'Tachycardia; feed intolerance.'},
-{n:'Alprostadil (PGE1)',c:'Neonatal & paediatric',p:'Open duct 0.05–0.1 mcg/kg/min; maintain 0.01–0.05 mcg/kg/min',a:'—',r:null,nt:'Apnoea (ventilate if needed), fever, hypotension.'},
-{n:'Ibuprofen (PDA closure)',c:'Neonatal & paediatric',p:'10 mg/kg, then 5 mg/kg at 24 h and 48 h',a:'Analgesia 200–400 mg q6–8h',r:['Usual dose','Avoid if oliguric or creatinine rising','Contraindicated'],nt:'Hold if urine <0.6 mL/kg/h or platelets low; avoid after cardiac surgery bleeding risk.'},
-{n:'Indomethacin (PDA closure)',c:'Neonatal & paediatric',p:'0.2 mg/kg, then 0.1–0.25 mg/kg (by age) q12–24h × 2',a:'—',r:['Usual dose','Avoid if oliguric','Contraindicated'],nt:'Oliguria, NEC, bleeding.'},
-{n:'Paracetamol (PDA closure)',c:'Neonatal & paediatric',p:'15 mg/kg q6h for 3–7 days',a:'—',r:null,nt:'Check LFTs.'},
-{n:'Chloral hydrate',c:'Neonatal & paediatric',p:'Sedation 25–50 mg/kg (procedural up to 75 mg/kg, max 1 g)',a:'—',r:['Usual dose','Usual dose','Avoid'],nt:'Accumulates with repeated doses in neonates; respiratory depression.'},
-{n:'Phenobarbital',c:'Neonatal & paediatric',p:'Load 20 mg/kg (up to 40); maintenance 3–5 mg/kg/day',a:'Load 15–20 mg/kg; 1–3 mg/kg/day',r:['Usual dose','Usual dose','Reduce 25–50%; levels'],h:'Supplement after HD',nt:'Level 15–40 mg/L; respiratory depression.'},
-{n:'Ursodeoxycholic acid',c:'Neonatal & paediatric',p:'10–15 mg/kg q12h',a:'10–15 mg/kg/day',r:null,nt:'Parenteral-nutrition cholestasis.'},
-{n:'Iron (elemental)',c:'Neonatal & paediatric',p:'Treatment 3–6 mg/kg/day; prophylaxis 1–2 mg/kg/day',a:'100–200 mg elemental/day',r:null,nt:'Avoid during acute infection; check ferritin.'},
-{n:'Vitamin D (cholecalciferol)',c:'Neonatal & paediatric',p:'Infants 400 IU/day; deficiency 1000–2000 IU/day',a:'800–2000 IU/day',r:['Usual','Usual','Use active form (calcitriol) in CKD']},
-{n:'Folic acid',c:'Neonatal & paediatric',p:'0.5–1 mg/day',a:'1–5 mg/day',r:null},
+{n:'Caffeine citrate',c:'Neonatal & paediatric',p:'Load 10–20 mg/kg IV over 30 min; after 24 h, 5 mg/kg/day oral in 1–2 doses',a:'—',r:['Usual dose','Caution; consider lower maintenance','Reduce; levels'],nt:'Tachycardia; feed intolerance.',b:'book',pg:213},
+{n:'Alprostadil (PGE1)',c:'Neonatal & paediatric',p:'0.05–0.4 mcg/kg/min; once the duct is open reduce to 0.01 mcg/kg/min',a:'—',r:null,nt:'Apnoea (ventilate if needed), fever, hypotension.',b:'book',pg:224},
+{n:'Ibuprofen (PDA closure)',c:'Neonatal & paediatric',p:'10 mg/kg IV, then 5 mg/kg q24h for 2 doses (oral route also possible)',a:'Analgesia 200–400 mg q6–8h',r:['Usual dose','Avoid if oliguric or creatinine rising','Contraindicated'],nt:'Hold if urine <0.6 mL/kg/h or platelets low; avoid after cardiac surgery bleeding risk.',b:'book',pg:42},
+{n:'Indomethacin (PDA closure)',c:'Neonatal & paediatric',p:'0.2 mg/kg IV q12–24h for 3 doses (2nd and 3rd doses 0.1 mg/kg if started before 48 h of age)',a:'—',r:['Usual dose','Avoid if oliguric','Contraindicated'],nt:'Oliguria, NEC, bleeding.',b:'book',pg:42},
+{n:'Paracetamol (PDA closure)',c:'Neonatal & paediatric',p:'15 mg/kg q6h for 3–7 days',a:'—',r:null,nt:'Check LFTs.',b:'notin'},
+{n:'Chloral hydrate',c:'Neonatal & paediatric',p:'Sedation 25–50 mg/kg (procedural up to 75 mg/kg, max 1 g)',a:'—',r:['Usual dose','Usual dose','Avoid'],nt:'Accumulates with repeated doses in neonates; respiratory depression.',b:'notin'},
+{n:'Phenobarbital',c:'Neonatal & paediatric',p:'Load 15–20 mg/kg IV (extra 5 mg/kg every 15–30 min to max 30 mg/kg); maintenance 3–5 mg/kg/day',a:'Load 15–20 mg/kg; 1–3 mg/kg/day',r:['Usual dose','Usual dose','Reduce 25–50%; levels'],h:'Supplement after HD',nt:'Level 15–40 mg/L; respiratory depression.',b:'book',pg:93},
+{n:'Ursodeoxycholic acid',c:'Neonatal & paediatric',p:'10–20 mg/kg/day ÷ q8h',a:'10–15 mg/kg/day',r:null,nt:'Parenteral-nutrition cholestasis.',b:'book',pg:226},
+{n:'Iron (elemental)',c:'Neonatal & paediatric',p:'Treatment 3–6 mg/kg/day ÷ q12h; prophylaxis 1–2 mg/kg/day ÷ q12h',a:'100–200 mg elemental/day',r:null,nt:'Avoid during acute infection; check ferritin.',b:'book',pg:207},
+{n:'Vitamin D (cholecalciferol)',c:'Neonatal & paediatric',p:'Maintenance 400 IU/day (birth–12 months), 600 IU/day after; VLBW 800 IU/day. Deficiency: preterm 1000, term–12 months 2000, 1–18 yr 3000–6000 IU/day',a:'800–2000 IU/day',r:['Usual','Usual','Use active form (calcitriol) in CKD'],b:'book',pg:209},
+{n:'Folic acid',c:'Neonatal & paediatric',p:'Megaloblastic anaemia 0.5–1 mg/day for 4 weeks; haemolytic anaemia 1 mg/day',a:'1–5 mg/day',r:null,b:'book',pg:206},
 // ---------- Added: other ICU drugs ----------
-{n:'Clonidine',c:'Sedation & analgesia',p:'Oral 1–2 mcg/kg q6–8h (withdrawal); IV 0.5–2 mcg/kg/h',a:'0.1–0.3 mg q8–12h',r:['Usual dose','Usual dose','Reduce 25–50%'],nt:'Bradycardia, hypotension; taper to avoid rebound.'},
-{n:'Gabapentin',c:'Sedation & analgesia',p:'5–10 mg/kg/day, titrate to 30–60 mg/kg/day ÷ q8h',a:'300 mg q8h, up to 1200 mg q8h',r:['Usual dose','CrCl 30–59: 200–700 mg q12h; 15–29: 200–700 mg q24h','100–300 mg q24h'],h:'Supplement 125–350 mg after HD'},
-{n:'Haloperidol',c:'Sedation & analgesia',p:'Delirium 0.01–0.05 mg/kg q8–12h',a:'0.5–2 mg q6–8h (max 10 mg/day)',r:null,nt:'Only if QTc <500 ms; extrapyramidal effects.'},
-{n:'Methadone',c:'Sedation & analgesia',p:'Opioid weaning 0.05–0.1 mg/kg q6–12h, then taper',a:'2.5–10 mg q8–12h',r:['Usual dose','Usual dose','50–75% dose'],nt:'QT prolongation; long and variable half-life.'},
-{n:'Quetiapine',c:'Sedation & analgesia',p:'Limited data: 0.5–1.5 mg/kg/day',a:'12.5–50 mg q12h',r:null,nt:'QT; reduce in hepatic failure.'},
-{n:'Ipratropium',c:'GI, metabolic & other',p:'<12 yr 250 mcg neb q6–8h',a:'500 mcg neb q6–8h',r:null},
-{n:'Lactulose',c:'GI, metabolic & other',p:'1–3 mL/kg/day ÷ q12–24h',a:'15–30 mL q12h',r:null},
-{n:'N-acetylcysteine (paracetamol toxicity)',c:'GI, metabolic & other',p:'150 mg/kg over 1 h, 50 mg/kg over 4 h, 100 mg/kg over 16 h',a:'As for children (21 h regimen)',r:null,nt:'Anaphylactoid reactions; reduce fluid volume in small children.'},
-{n:'Salbutamol',c:'GI, metabolic & other',p:'Neb 2.5 mg (<20 kg) or 5 mg q4–6h',a:'Neb 2.5–5 mg q4–6h; hyperkalaemia 10–20 mg',r:null,nt:'Tachycardia, hypokalaemia, lactate rise.'},
-{n:'Sucralfate',c:'GI, metabolic & other',p:'40–80 mg/kg/day ÷ q6h',a:'1 g q6h',r:['Usual dose','Usual dose','Avoid long-term (aluminium)'],nt:'Separate from other oral drugs by 2 h.'},
-{n:'Albumin',c:'GI, metabolic & other',p:'5%: 10 mL/kg; 20%: 0.5–1 g/kg (2.5–5 mL/kg)',a:'25–50 g',r:null},
-{n:'Calcium gluconate 10%',c:'GI, metabolic & other',p:'50–100 mg/kg (0.5–1 mL/kg) over 5–10 min',a:'1–2 g (10–20 mL)',r:null,nt:'Peripheral line acceptable; extravasation injury.'},
-{n:'Phosphate (sodium / potassium)',c:'GI, metabolic & other',p:'0.25–0.5 mmol/kg over 4–6 h',a:'10–30 mmol over 4–6 h',r:['Usual dose','CrCl <30: 50% dose','Avoid unless low; check Ca × PO4'],nt:'Potassium phosphate also adds potassium.'},
-{n:'Sodium bicarbonate 8.4%',c:'GI, metabolic & other',p:'1–2 mEq/kg (use 4.2% in neonates)',a:'50 mEq; deficit = 0.3 × wt × base deficit',r:null,nt:'Sodium load; ensure ventilation clears CO2.'},
-{n:'Levothyroxine',c:'GI, metabolic & other',p:'Oral by age (neonates 10–15 mcg/kg/day); IV 50–75% of oral',a:'Oral 25–100 mcg/day; IV 50–75% of oral',r:null},
-{n:'Liothyronine (T3)',c:'GI, metabolic & other',p:'Post-bypass neonates: 0.05–0.1 mcg/kg/h (protocol)',a:'10–20 mcg',r:null,nt:'Arrhythmia, ischaemia.'},
-{n:'Desmopressin (DDAVP)',c:'Anticoagulation',p:'Bleeding: 0.3 mcg/kg IV over 20–30 min',a:'Bleeding: 0.3 mcg/kg IV over 20–30 min',r:['Usual dose','Caution: hyponatraemia (label advises avoid if CrCl <50)','Avoid'],nt:'Restrict free water; check sodium. Tachyphylaxis after 2–3 doses.'},
-{n:'Fibrinogen concentrate',c:'Anticoagulation',p:'25–70 mg/kg',a:'2–4 g (25–50 mg/kg)',r:null,nt:'Target fibrinogen >1.5–2 g/L when bleeding.'},
-{n:'Prothrombin complex concentrate (PCC)',c:'Anticoagulation',p:'25–50 IU/kg',a:'25–50 IU/kg (by INR)',r:null,nt:'Thrombosis risk; give vitamin K with it for warfarin reversal.'},
-{n:'Protamine',c:'Anticoagulation',p:'1 mg per 100 U heparin (max 50 mg)',a:'1 mg per 100 U heparin, ≤5 mg/min',r:null,nt:'Hypotension, anaphylactoid reaction, pulmonary hypertension.'},
-{n:'Vitamin K (phytonadione)',c:'Anticoagulation',p:'Newborn 0.5–1 mg IM; warfarin reversal 0.03 mg/kg (max 10 mg) IV',a:'1–10 mg IV over 20–30 min',r:null}
+{n:'Clonidine',c:'Sedation & analgesia',p:'Oral 5–25 mcg/kg/day ÷ q6–8h; neonatal opioid withdrawal 1 mcg/kg q6–8h (max 2 mcg/kg q4h)',a:'0.1–0.3 mg q8–12h',r:['Usual dose','Usual dose','Reduce 25–50%'],nt:'Bradycardia, hypotension; taper to avoid rebound.',b:'book',pg:114},
+{n:'Gabapentin',c:'Sedation & analgesia',p:'Start 15 mg/kg/day ÷ q8h, increase over several days to 30–60 mg/kg/day ÷ q8h',a:'300 mg q8h, up to 1200 mg q8h',r:['Usual dose','CrCl 30–59: 200–700 mg q12h; 15–29: 200–700 mg q24h','100–300 mg q24h'],h:'Supplement 125–350 mg after HD',b:'book',pg:89},
+{n:'Haloperidol',c:'Sedation & analgesia',p:'Agitation 0.01–0.03 mg/kg/day ÷ q8–12h; psychosis 0.05–0.15 mg/kg/day ÷ q8–12h',a:'0.5–2 mg q6–8h (max 10 mg/day)',r:null,nt:'Only if QTc <500 ms; extrapyramidal effects.',b:'book',pg:185},
+{n:'Methadone',c:'Sedation & analgesia',p:'Opioid weaning 0.05–0.1 mg/kg q6–12h, then taper',a:'2.5–10 mg q8–12h',r:['Usual dose','Usual dose','50–75% dose'],nt:'QT prolongation; long and variable half-life.',b:'notin'},
+{n:'Quetiapine',c:'Sedation & analgesia',p:'Limited data: 0.5–1.5 mg/kg/day',a:'12.5–50 mg q12h',r:null,nt:'QT; reduce in hepatic failure.',b:'notin'},
+{n:'Ipratropium',c:'GI, metabolic & other',p:'Nebulised <1 yr 125 mcg, 1–12 yr 250 mcg, >12 yr 500 mcg',a:'500 mcg neb q6–8h',r:null,b:'book',pg:161},
+{n:'Lactulose',c:'GI, metabolic & other',p:'1–2 mL/kg/day ÷ q6h',a:'15–30 mL q12h',r:null,b:'book',pg:219},
+{n:'N-acetylcysteine (paracetamol toxicity)',c:'GI, metabolic & other',p:'150 mg/kg over 1 h, 50 mg/kg over 4 h, 100 mg/kg over 16 h',a:'As for children (21 h regimen)',r:null,nt:'Anaphylactoid reactions; reduce fluid volume in small children.',b:'notin'},
+{n:'Salbutamol',c:'GI, metabolic & other',p:'Neb 2.5 mg (<20 kg) or 5 mg q4–6h',a:'Neb 2.5–5 mg q4–6h; hyperkalaemia 10–20 mg',r:null,nt:'Tachycardia, hypokalaemia, lactate rise.',b:'notin',bn:'The book gives oral and inhaler doses; nebulised dose shown is from other references.'},
+{n:'Sucralfate',c:'GI, metabolic & other',p:'40–80 mg/kg/day ÷ q6h',a:'1 g q6h',r:['Usual dose','Usual dose','Avoid long-term (aluminium)'],nt:'Separate from other oral drugs by 2 h.',b:'notin'},
+{n:'Albumin',c:'GI, metabolic & other',p:'0.5–1 g/kg/dose over 2–4 h (rapid infusion for shock); max 6 g/kg/day',a:'25–50 g',r:null,b:'book',pg:211},
+{n:'Calcium gluconate 10%',c:'GI, metabolic & other',p:'1–2 mL/kg of 10% (100–200 mg/kg), diluted, slowly over 10 min with heart-rate monitoring',a:'1–2 g (10–20 mL)',r:null,nt:'Peripheral line acceptable; extravasation injury.',b:'book',pg:234,bn:'The CTVS ICU manual uses 0.5–1 mL/kg (50–100 mg/kg).'},
+{n:'Phosphate (sodium / potassium)',c:'GI, metabolic & other',p:'0.25–0.5 mmol/kg over 4–6 h',a:'10–30 mmol over 4–6 h',r:['Usual dose','CrCl <30: 50% dose','Avoid unless low; check Ca × PO4'],nt:'Potassium phosphate also adds potassium.',b:'notin'},
+{n:'Sodium bicarbonate 8.4%',c:'GI, metabolic & other',p:'1–2 mEq/kg/dose IV, or base deficit × weight (kg) × 0.6 = mEq',a:'50 mEq; deficit = 0.3 × wt × base deficit',r:null,nt:'Sodium load; ensure ventilation clears CO2.',b:'book',pg:226},
+{n:'Levothyroxine',c:'GI, metabolic & other',p:'Oral once daily: neonates 10–15, infants 6–8, 1–3 yr 5–6, 5–10 yr 4–5, >10 yr 2–3 mcg/kg/day',a:'Oral 25–100 mcg/day; IV 50–75% of oral',r:null,b:'book',pg:181},
+{n:'Liothyronine (T3)',c:'GI, metabolic & other',p:'Post-bypass neonates: 0.05–0.1 mcg/kg/h (protocol)',a:'10–20 mcg',r:null,nt:'Arrhythmia, ischaemia.',b:'differs',pg:180,bn:'The book prints the oral dose in mg (0.5–1.5 mg/kg/day), which looks like a misprint for micrograms; post-bypass infusion is not in the book.'},
+{n:'Desmopressin (DDAVP)',c:'Anticoagulation',p:'Bleeding: 0.3 mcg/kg IV over 20–30 min',a:'Bleeding: 0.3 mcg/kg IV over 20–30 min',r:['Usual dose','Caution: hyponatraemia (label advises avoid if CrCl <50)','Avoid'],nt:'Restrict free water; check sodium. Tachyphylaxis after 2–3 doses.',b:'notin',bn:'The book gives diabetes insipidus and enuresis doses only, not the bleeding dose.'},
+{n:'Fibrinogen concentrate',c:'Anticoagulation',p:'25–70 mg/kg',a:'2–4 g (25–50 mg/kg)',r:null,nt:'Target fibrinogen >1.5–2 g/L when bleeding.',b:'notin'},
+{n:'Prothrombin complex concentrate (PCC)',c:'Anticoagulation',p:'25–50 IU/kg',a:'25–50 IU/kg (by INR)',r:null,nt:'Thrombosis risk; give vitamin K with it for warfarin reversal.',b:'notin'},
+{n:'Protamine',c:'Anticoagulation',p:'1 mg per 100 U heparin (max 50 mg)',a:'1 mg per 100 U heparin, ≤5 mg/min',r:null,nt:'Hypotension, anaphylactoid reaction, pulmonary hypertension.',b:'book',pg:83},
+{n:'Vitamin K (phytonadione)',c:'Anticoagulation',p:'Newborn prophylaxis 1 mg (term) or 0.5 mg (preterm) IM; treatment 5–10 mg SC, IM or IV (max 10 mg)',a:'1–10 mg IV over 20–30 min',r:null,b:'book',pg:210}
 ];
 
 const $=id=>document.getElementById(id);
@@ -266,9 +267,10 @@ $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 function rowHTML(d){
   const adj=!!d.r;
   const cells=adj?[d.r[0],d.r[1],d.r[2],d.h||'As for GFR <10']:null;
-  return `<details class="dr"${band!==null&&adj?' open':''}><summary><span class="nm">${esc(d.n)}<div class="cl">${esc(d.c)}</div></span><span class="tag ${adj?'adj':'no'}">${adj?'Renal adjust':'No renal adjust'}</span></summary>
+  return `<details class="dr"${band!==null&&adj?' open':''}><summary><span class="nm">${esc(d.n)}<div class="cl">${esc(d.c)}</div></span>${d.b==='book'?'<span class="tag bk">Book ✓</span>':d.b==='differs'?'<span class="tag df">Check</span>':''}<span class="tag ${adj?'adj':'no'}">${adj?'Renal adjust':'No renal adjust'}</span></summary>
   <div class="body">
    <div class="row"><b>Child</b><span>${esc(d.p)}</span></div>
+   <div class="row"><b>Source</b><span class="src ${d.b||''}">${d.b==='book'?`✓ Child dose checked against <i>Drug Dosages in Children</i>, 10th ed.${d.pg?` (PDF page ${d.pg})`:''}`:d.b==='differs'?`⚠ Differs from <i>Drug Dosages in Children</i>${d.pg?` (PDF page ${d.pg})`:''}: see note`:`Not covered in <i>Drug Dosages in Children</i>; from other references`}${d.bn?`<br>${esc(d.bn)}`:''}</span></div>
    <div class="row"><b>Adult</b><span>${esc(d.a)}</span></div>
    ${adj?`<div class="scroll"><table class="rt"><thead><tr>${BL.map(l=>`<th>${l}</th>`).join('')}</tr></thead><tbody><tr>${cells.map((t,i)=>`<td${band===i?' class="on"':''}>${esc(t)}</td>`).join('')}</tr></tbody></table></div>`
         :`<div class="row"><b>Renal</b><span>${N}${d.h?' · Dialysis: '+esc(d.h):''}</span></div>`}
@@ -276,8 +278,8 @@ function rowHTML(d){
   </div></details>`;
 }
 function render(){
-  const q=$('q').value.trim().toLowerCase(),only=$('onlyAdj').checked;
-  const L=D.filter(d=>(cls==='All'||d.c===cls)&&(!only||d.r)&&(!q||[d.n,d.c,d.p,d.a,d.nt||'',d.h||'',...(d.r||[])].join(' ').toLowerCase().includes(q)));
+  const q=$('q').value.trim().toLowerCase(),only=$('onlyAdj').checked,ob=$('onlyBook').checked;
+  const L=D.filter(d=>(cls==='All'||d.c===cls)&&(!only||d.r)&&(!ob||d.b==='book')&&(!q||[d.n,d.c,d.p,d.a,d.nt||'',d.h||'',...(d.r||[])].join(' ').toLowerCase().includes(q)));
   $('count').textContent=`${L.length} of ${D.length} drugs`+(band!==null?` · showing ${BL[band]}`:'');
   $('list').innerHTML=L.length?L.map(rowHTML).join(''):'<div class="empty">No drug matches. Try a generic name.</div>';
 }
@@ -301,7 +303,7 @@ function calcGFR(){
   setBand(b);
 }
 ['age','sex','wt','ht','cr','cu'].forEach(id=>$(id).addEventListener('input',calcGFR));
-$('q').addEventListener('input',render);$('onlyAdj').addEventListener('change',render);
+$('q').addEventListener('input',render);$('onlyAdj').addEventListener('change',render);$('onlyBook').addEventListener('change',render);
 try{const s=JSON.parse(localStorage.getItem('ctvsRenal')||'{}');for(const k of ['age','sex','wt','ht','cr','cu'])if(s[k]!=null)$(k).value=s[k];if(s.mode)mode=s.mode}catch(e){}
 window.addEventListener('pagehide',()=>{try{const s={mode};for(const k of ['age','sex','wt','ht','cr','cu'])s[k]=$(k).value;localStorage.setItem('ctvsRenal',JSON.stringify(s))}catch(e){}});
 setMode(mode);render();
