@@ -52,7 +52,7 @@ h2{font-size:17px;margin:0 0 8px}
 .cv .c2{background:#dff3e7;color:#0f7b4e}.cv .c1{background:#fff3e2;color:#b25e00}
 .tag.rs{background:#f1e6fd;color:#6a1fb0}.pgh{font-size:12px;font-weight:800;color:#0a3d96;margin-top:10px}
 .cvt td,.cvt th{text-align:center;padding:4px 5px;font-size:13px}.cvt td:first-child,.cvt th:first-child{text-align:left;white-space:nowrap}
-.dt{display:inline-block;width:13px;height:13px;border-radius:50%;vertical-align:middle}.d2{background:#0f7b4e}.d1{background:linear-gradient(90deg,#b25e00 50%,#fff 50%);border:1.5px solid #b25e00}.d0{width:9px;height:2px;border-radius:1px;background:#c3ccd9}.cvt td:first-child{white-space:normal;font-size:12.5px}.cvt th{font-size:11px;padding:4px 3px}
+.dt{display:inline-block;width:13px;height:13px;border-radius:50%;vertical-align:middle}.d2{background:#0f7b4e}.d1{background:linear-gradient(90deg,#b25e00 50%,#fff 50%);border:1.5px solid #b25e00}.d0{width:9px;height:2px;border-radius:1px;background:#c3ccd9}.cvt td:first-child{white-space:normal;font-size:12.5px}.cvt th{font-size:11px;padding:4px 3px}.cvt tr.cvg td{background:#0a3d96;color:#fff;font-weight:800;font-size:12px;text-align:left}
 .disc{font-size:12.5px;color:var(--mut);background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:14px}
 </style>
 </head>
@@ -96,7 +96,7 @@ h2{font-size:17px;margin:0 0 8px}
   <input id="q" type="search" placeholder="Search drug, class or note, e.g. meropenem, renal, QT" aria-label="Search drugs">
   <div class="chips" id="chips" role="group" aria-label="Drug class"></div>
   <label class="opt"><input type="checkbox" id="onlyAdj"> Only drugs needing renal adjustment</label>
-  <div class="opt"><label for="cov" style="margin:0;font-size:13.5px;font-weight:400">Antibiotics that cover</label><select id="cov" style="width:auto;min-height:36px;padding:4px 8px;font-size:14px"><option value="">any organism</option><option value="1">MRSA</option><option value="2">Gram −ve</option><option value="3">Pseudomonas</option><option value="4">Anaerobes</option><option value="5">Atypicals</option></select></div>
+  <div class="opt"><label for="cov" style="margin:0;font-size:13.5px;font-weight:400">Antibiotics that cover</label><select id="cov" style="width:auto;min-height:36px;padding:4px 8px;font-size:14px"><option value="">any organism</option><option value="0">Gram +ve</option><option value="1">MRSA</option><option value="2">Gram −ve</option><option value="3">Pseudomonas</option><option value="4">Anaerobes</option><option value="5">Atypicals</option></select></div>
   <label class="opt"><input type="checkbox" id="onlyBook"> Only child doses checked against the book</label>
 </div>
 <details class="card" id="covmap" style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:800">Antibiotic coverage map · PGIMER adult policy 2020</summary>
@@ -369,7 +369,8 @@ const classes=['All',...new Set(D.map(d=>d.c))];
 let cls='All',band=null,pband=null,mode='A';
 const needsAdj=d=>!!(d.r||(PG[d.n]&&PG[d.n].pr));
 const covHTML=cv=>`<span class="cv">${CVL.map((l,i)=>`<span class="c${cv[i]}">${cv[i]==='2'?'●':cv[i]==='1'?'◐':'–'} ${l}</span>`).join('')}</span>`;
-$('cvt').innerHTML=`<thead><tr><th>Drug</th>${['GP','MRSA','GN','Pseud','Anaer','Atyp'].map((l,i)=>`<th title="${CVL[i]}">${l}</th>`).join('')}</tr></thead><tbody>${Object.keys(PG).filter(k=>PG[k].cv).sort().map(k=>`<tr><td>${esc(k)}</td>${[...PG[k].cv].map(c=>`<td><i class="dt d${c}"></i></td>`).join('')}</tr>`).join('')}</tbody>`;
+const CVG=[['Gram-positive drugs',['Nafcillin','Vancomycin','Teicoplanin','Linezolid','Daptomycin','Amoxicillin (oral)','Clarithromycin','Erythromycin','Minocycline']],['Gram-negative drugs',['Amikacin','Gentamicin','Ciprofloxacin','Ceftriaxone','Cefotaxime','Ceftazidime','Colistin (CMS)','Polymyxin B','Fosfomycin (IV)']],['Broad spectrum (GP + GN)',['Cefuroxime','Cefepime','Cotrimoxazole','Amoxicillin-clavulanate (IV)','Ampicillin-sulbactam','Piperacillin-tazobactam','Cefoperazone-sulbactam','Imipenem-cilastatin','Meropenem','Tigecycline']],['Anaerobe cover',['Metronidazole','Clindamycin']]];
+$('cvt').innerHTML=`<thead><tr><th>Drug</th>${['GP','MRSA','GN','Pseud','Anaer','Atyp'].map((l,i)=>`<th title="${CVL[i]}">${l}</th>`).join('')}</tr></thead><tbody>${CVG.map(([g,ks])=>`<tr class="cvg"><td colspan="7">${g}</td></tr>`+ks.filter(k=>PG[k]&&PG[k].cv).map(k=>`<tr><td>${esc(k)}</td>${[...PG[k].cv].map(c=>`<td><i class="dt d${c}"></i></td>`).join('')}</tr>`).join('')).join('')}</tbody>`;
 const BL=['GFR >50','GFR 10–50','GFR <10','Dialysis'];
 
 $('chips').innerHTML=classes.map(c=>`<button aria-pressed="${c==='All'}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
