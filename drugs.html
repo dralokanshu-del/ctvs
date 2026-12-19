@@ -86,7 +86,7 @@ h2{font-size:17px;margin:0 0 8px}
     <button data-p="0" aria-pressed="false">≥60</button>
     <button data-p="1" aria-pressed="false">30–59</button>
     <button data-p="2" aria-pressed="false">15–29</button>
-    <button data-p="3" aria-pressed="false">&lt;15 / HD</button>
+    <button data-p="3" aria-pressed="false">&lt;15</button>
   </div>
   <p class="note">The PGIMER policy uses Cockcroft–Gault with <b>ideal body weight</b> (men 50 + 0.91 × (height − 152.4); women 45.5 + 0.91 × (height − 152.4)); enter height for this. Without height, actual weight is used. The first band row applies to every other drug; the second to the PGIMER antibiotic table. On dialysis, give penicillins, cephalosporins, aminoglycosides and metronidazole <b>after</b> the session.</p>
   <p class="note">mL/min (adults) or mL/min/1.73 m² (children). Estimates are unreliable when creatinine is changing quickly, as in early post-bypass AKI.</p>
@@ -105,11 +105,29 @@ h2{font-size:17px;margin:0 0 8px}
   <p class="note"><b>MRSA-active:</b> vancomycin, teicoplanin, linezolid, daptomycin, tigecycline (minocycline and cotrimoxazole partly). <b>Restricted in the policy:</b> linezolid, tigecycline, 4th/5th-generation cephalosporins, aztreonam, colistin.</p>
   <p class="note"><b>Already cover anaerobes, so do not add metronidazole or clindamycin:</b> amoxicillin-clavulanate, ampicillin-sulbactam, piperacillin-tazobactam, carbapenems, tigecycline. Exceptions: amoebiasis and C. difficile (metronidazole), gas gangrene (clindamycin).</p>
 </details>
+<details class="card" id="regs" style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:800">Empiric regimens for CTVS · PGIMER adult policy 2020</summary>
+  <div class="pgh">Sepsis or septic shock, focus unknown</div>
+  <div class="row"><b>Community</b><span>Ceftriaxone 1 g IV q12h; abdominal source: piperacillin-tazobactam 4.5 g IV q6h alone.</span></div>
+  <div class="row"><b>Hospital-acquired</b><span>Piperacillin-tazobactam 4.5 g IV q6h, or imipenem-cilastatin or meropenem 1 g IV q8h. Add vancomycin 15 mg/kg IV q8h if MRSA/MRE is likely (repeated interventions, high-incidence referring unit).</span></div>
+  <div class="row"><b>Suspected MDR</b><span>(prolonged or repeated admission, failing carbapenem) Colistin 9 MIU stat, then 9 MIU/day in 2–3 doses + metronidazole 500 mg IV q8h + vancomycin. Add L-AMB 3–5 mg/kg/day if fungal infection. Review at 48 h; GNB 10–14 days, GPC ≥14 days.</span></div>
+  <div class="pgh">Native valve endocarditis</div>
+  <div class="row"><b>Empiric</b><span>3 blood culture sets before antibiotics. Ceftriaxone 2 g IV q12h + gentamicin 3 mg/kg IV q24h (2 weeks; 4 weeks if no organism). MRSA suspected: add vancomycin 15 mg/kg IV q12h over ≥1 h. Healthcare-associated GNB: piperacillin-tazobactam instead of ceftriaxone.</span></div>
+  <div class="row"><b>Streptococci</b><span>Penicillin MIC 0.2–0.5 mg/L: ampicillin 2 g IV q4h, 4–6 weeks.</span></div>
+  <div class="row"><b>MSSA</b><span>Nafcillin (preferred) or oxacillin 12 g/day IV ÷ 4–6 doses, 6 weeks. CNS involvement: vancomycin 15 mg/kg IV q12h, 6 weeks.</span></div>
+  <div class="row"><b>MRSA</b><span>Vancomycin 30 mg/kg/day IV ÷ q12h, 6 weeks.</span></div>
+  <div class="row"><b>Enterococcus</b><span>Ampicillin 2 g IV q4h + gentamicin 3 mg/kg/day ÷ 2–3 doses, 4–6 weeks; or ampicillin 2 g q4h + ceftriaxone 2 g q12h, 6 weeks (preferred with renal impairment or gentamicin resistance). VRE: linezolid 600 mg q12h or daptomycin 10–12 mg/kg/day, &gt;6 weeks.</span></div>
+  <div class="row"><b>Fungal</b><span>L-AMB 3–5 mg/kg IV daily + flucytosine 25 mg/kg PO q6h, &gt;6 weeks; then fluconazole 400–800 mg/day long term if susceptible.</span></div>
+  <div class="pgh">Prosthetic valve endocarditis (valve surgery usually needed)</div>
+  <div class="row"><b>Empiric</b><span>Vancomycin 15 mg/kg IV q12h (≥6 weeks) + rifampicin 300 mg IV/PO q8h (≥6 weeks) + gentamicin 3 mg/kg/day ÷ q8h (2 weeks) + ceftriaxone 2 g IV q12h (2 weeks).</span></div>
+  <div class="row"><b>MSSA</b><span>Oxacillin 12 g/day ÷ 6 doses + rifampicin 300 mg q8h (≥6 weeks) + gentamicin 3 mg/kg/day ÷ q8h (2 weeks).</span></div>
+  <div class="row"><b>MRSA</b><span>Vancomycin 15 mg/kg IV q12h + rifampicin 300 mg q8h (≥6 weeks) + gentamicin 3 mg/kg/day ÷ q8h (2 weeks).</span></div>
+  <p class="note">Doses are for normal renal function: adjust with the renal tables. Extended infusions: piperacillin-tazobactam 3–4 h, imipenem 2–3 h, meropenem 1 h. Avoid mixing cefepime + amikacin, vancomycin + cloxacillin or amikacin + cloxacillin in one line.</p>
+</details>
 <div class="count" id="count"></div>
 <div id="list"></div>
 
 <div class="disc">
-  <b>About this list.</b> Child doses marked <b>Book ✓</b> were checked against and corrected to <i>Drug Dosages in Children</i> (Singh &amp; Deorari, 10th ed., CBS); PDF page numbers are given so you can verify them. Entries marked <b>Check</b> differ from the book or the book appears to contain a misprint. All other child doses, every adult dose and all renal-band adjustments come from general reference knowledge (BNF/BNFc, product information, standard renal-dosing tables) and have not been checked against a source: the book has no drug-by-drug renal table, only the general rule of reducing maintenance doses or lengthening intervals by creatinine clearance. <br><br><b>PGIMER section.</b> Adult antibiotic doses, the four-band renal table and the coverage map marked <b>PGIMER</b> come from the visual summary of the <i>PGIMER Adult Antimicrobial Policy 2020</i> (renal table, Section XIII). These apply to adults only; for children use the child dose and the general renal table. Neonatal dosing, ECMO, CRRT and hepatic failure need separate dosing. Verify against your unit formulary and pharmacist before use.</div>
+  <b>About this list.</b> Child doses marked <b>Book ✓</b> were checked against and corrected to <i>Drug Dosages in Children</i> (Singh &amp; Deorari, 10th ed., CBS); PDF page numbers are given so you can verify them. Entries marked <b>Check</b> differ from the book or the book appears to contain a misprint. All other child doses, every adult dose and all renal-band adjustments come from general reference knowledge (BNF/BNFc, product information, standard renal-dosing tables) and have not been checked against a source: the book has no drug-by-drug renal table, only the general rule of reducing maintenance doses or lengthening intervals by creatinine clearance. <br><br><b>PGIMER section.</b> For every antimicrobial marked <b>PGIMER</b>, the adult dose, the four-band renal table, dialysis and hepatic notes, and the regimen card come from the <i>PGIMER Antimicrobial Policy for Management of Infections in Adults</i> (2020): Section XIII (renal and hepatic dosing), Section XIV (colistin, polymyxin B, cotrimoxazole, rifampicin) and the syndromic tables. Where the policy gives a CrCl cut-off that does not match the four columns, the policy's own cut-off is written in the cell. The coverage map is from the visual summary (general pharmacology, not tabulated in the policy). These apply to adults only; for children use the child dose and the general renal table. Neonatal dosing, ECMO, CRRT and hepatic failure need separate dosing. Verify against your unit formulary and pharmacist before use.</div>
 </div>
 
 <script>
@@ -118,6 +136,12 @@ h2{font-size:17px;margin:0 0 8px}
 const N='No adjustment';
 const D=[
 // ---------- Antibiotics ----------
+{n:'Oxacillin',c:'Antibiotic',p:'Not covered in the book (cloxacillin is the usual alternative)',a:'12 g/day IV ÷ q4–6h',b:'notin'},
+{n:'Nitrofurantoin',c:'Antibiotic',p:'5–7 mg/kg/day PO ÷ q6h with meals; UTI prophylaxis 1–2 mg/kg at bedtime',a:'100 mg PO q12h',nt:'Avoid in G6PD deficiency, under 1 month, and in renal impairment.',b:'book',pg:80},
+{n:'Cefixime',c:'Antibiotic',p:'8 mg/kg/day PO ÷ q12–24h; enteric fever 20 mg/kg/day ÷ q12–24h',a:'200 mg PO q12h',b:'book',pg:63},
+{n:'Cephalexin',c:'Antibiotic',p:'25–100 mg/kg/day PO ÷ q6–8h',a:'500 mg PO q12h',b:'book',pg:66},
+{n:'Flucytosine',c:'Antifungal / antiviral',p:'Neonates 75 mg/kg/day PO ÷ q6–8h; children 50–150 mg/kg/day ÷ q6h',a:'25 mg/kg PO q6h',nt:'Never as monotherapy.',b:'book',pg:103},
+{n:'Posaconazole',c:'Antifungal / antiviral',p:'Not covered in the book; seek ID/pharmacy advice',a:'300 mg q12h day 1, then 300 mg daily',nt:'Many CYP3A4 interactions.',b:'notin'},
 {n:'Amoxicillin (oral)',c:'Antibiotic',p:'Mild infection 25–50 mg/kg/day ÷ q8–12h; severe infection, otitis media or enteric fever 80–100 mg/kg/day ÷ q6h',a:'250 mg–1 g PO q8h',b:'book',pg:71},
 {n:'Ampicillin-sulbactam',c:'Antibiotic',p:'100–200 mg/kg/day (as ampicillin) ÷ q6h IV',a:'1.5–3 g IV q6h',h:'Dose after HD',b:'book',pg:72},
 {n:'Cefotaxime',c:'Antibiotic',p:'100–150 mg/kg/day ÷ q6–8h; meningitis 200 mg/kg/day ÷ q6h',a:'1–2 g IV q8h',h:'Dose after HD',b:'book',pg:64},
@@ -283,50 +307,69 @@ const D=[
 {n:'Vitamin K (phytonadione)',c:'Anticoagulation',p:'Newborn prophylaxis 1 mg (term) or 0.5 mg (preterm) IM; treatment 5–10 mg SC, IM or IV (max 10 mg)',a:'1–10 mg IV over 20–30 min',r:null,b:'book',pg:210}
 ];
 
-// PGIMER Adult Antimicrobial Policy 2020 (visual summary, 2 pages). Coverage map: GP, MRSA, GN, Pseudomonas, Anaerobes, Atypicals (2 reliable, 1 partial, 0 none).
-// pa adult policy dose · pr [CrCl ≥60, 30–59, 15–29, <15 or dialysis] · pn note · rs restricted
+// PGIMER Antimicrobial Policy for Management of Infections in Adults (2020): Section XIII renal/hepatic table, Section XIV notes, Section III infusion guidance.
+// cv coverage GP,MRSA,GN,Pseudomonas,Anaerobes,Atypicals (2 reliable, 1 partial, 0 none; from the visual summary) · pa adult policy dose · pr [CrCl ≥60, 30–59, 15–29, <15 or dialysis] · hd dialysis · pn note · rs restricted
 const PG={
-'Vancomycin':{cv:'220000',pa:'15–20 mg/kg q8h (25 mg/kg load if critically ill)',pr:['15–20 mg/kg q8–12h (CrCl 50–90: q12h)','50–90: q12h; <50: 10–15 mg/kg q24h','10–15 mg/kg q24h','<15: q48–72h. HD: 500 mg after session']},
-'Teicoplanin':{cv:'220000',pa:'6–12 mg/kg q12h × 3–5 doses, then daily',pr:['After day 4: half dose','Half dose (q48h)','One-third dose (q72h)','One-third dose']},
-'Linezolid':{cv:'220000',pa:'600 mg q12h',pr:null,pn:'No renal change; give the 2nd daily dose after HD.',rs:1},
-'Daptomycin':{cv:'220000',pa:'6 mg/kg q24h',pr:['6 mg/kg q24h','6 mg/kg q24h (≥30)','Same dose q48h','Same dose q48h, after HD']},
-'Amoxicillin (oral)':{cv:'201000',pa:'250–1000 mg PO q8h',pr:['No change','No change','10–30: q12h','<10: q24h']},
-'Clarithromycin':{cv:'201002',pa:'0.5–1 g PO q12h',pr:['No change','No change','50% dose q12h','50% dose q12h']},
-'Erythromycin':{cv:'201002',pa:'PO 250–500 mg q6–12h; IV 15–20 mg/kg/day ÷ q6–8h',pr:['No change','No change','No change','<10: 50% dose']},
-'Minocycline':{cv:'212002',pa:'200 mg load, then 100 mg q12h',pr:['<80: max 200 mg/day','Max 200 mg/day','Max 200 mg/day','Max 200 mg/day']},
-'Amikacin':{cv:'102200',pa:'15 mg/kg IV once daily',pr:['60–90: 15 mg/kg q24h','40–59: q36h','20–39: q48h, use levels','Levels only; dose after HD']},
-'Gentamicin':{cv:'102200',pa:'1.5–2.5 mg/kg IV q8h',pr:['51–90: 60–90% dose q8–12h','10–50: 30–70% dose q12h','30–70% dose q12h','<10: 20–30% dose q24–48h']},
-'Ciprofloxacin':{cv:'102202',pa:'400 mg IV q12h',pr:['No change','No change','Same dose q24h (<30)','q24h. HD: 200–400 mg']},
-'Ceftriaxone':{cv:'202000',pa:'1–2 g OD',pr:null,pn:'No renal change; max 2 g/day if both kidney and liver are impaired.'},
-'Cefotaxime':{cv:'202000',pa:'1–2 g IV q8h',pr:['No change','10–50: q12h','q12h','<10: q24h']},
-'Ceftazidime':{cv:'102200',pa:'1 g IV q8h (anti-Pseudomonal 2 g q8h)',pr:['≥50: no change','31–50: 1 g q12h','16–30: 1 g q24h','<15: 500 mg q24h']},
-'Colistin (CMS)':{cv:'002200',pa:'9 MIU load (always), then max 3–4.5 MIU q12h',pr:['≥70: no change; 40–70: 3 MIU q12h','40–70: 3 MIU q12h','10–40: 4 MIU q24h or 2 MIU q12h','<10 or HD: 1.5 MIU q12h'],pn:'Full 9 MIU loading dose whatever the renal function.',rs:1},
-'Polymyxin B':{cv:'002200',pa:'20,000–25,000 U/kg load, then 12,500–15,000 U/kg q12h',pr:null,pn:'No renal change.'},
-'Fosfomycin (IV)':{cv:'101000',pa:'12–24 g/day ÷ 2–3 doses (max 8 g/dose)',pr:['>80: no change; 40–80: caution','CrCl 40: 70%, 30: 60% of daily dose','CrCl 20: 40% of daily dose','CrCl 10: 20% of daily dose'],pn:'Coverage shown is for urinary isolates.'},
-'Cefuroxime':{cv:'201000',pa:'1.5 g q8h',pr:['No change','No change (>30)','10–30: 1.5 g q12h','<10: 1.5 g q24h']},
-'Cefepime':{cv:'202200',pa:'1 g q8–12h',pr:['>60: 1 g q12h','30–60: 1 g q24h','11–29: 500 mg q24h','<11: 250 mg q24h'],rs:1},
-'Cotrimoxazole':{cv:'212001',pa:'Varies; high dose 15–20 mg/kg/day IV (as TMP)',pr:['No change','No change (>30)','15–30: 50% dose','<15: AVOID']},
-'Amoxicillin-clavulanate (IV)':{cv:'201020',pa:'Oral: 500/125 mg q8h or 875/125 mg q12h',pr:['No change','No change','10–30: 250/125 mg q12h','<10: 250/125 mg q24h'],pn:'The policy table gives oral doses only.'},
-'Ampicillin-sulbactam':{cv:'201020',pa:'1.5–3 g IV q6h',pr:['1.5–3 g q6–8h','1.5–3 g q6–8h (≥30)','15–29: q12h','5–14: q24h']},
-'Piperacillin-tazobactam':{cv:'202220',pa:'4.5 g IV q6h',pr:['Full dose','20–40: 3.375 g q6h','<20: 2.25 g q6h','2.25 g q6h; HD: +0.75 g after session']},
-'Cefoperazone-sulbactam':{cv:'102210',pa:'1–2 g (as cefoperazone) q12h; max sulbactam 4 g/day',pr:null,pn:'No renal change in the policy; watch the sulbactam dose.'},
-'Imipenem-cilastatin':{cv:'202220',pa:'500 mg q6h or 1 g q8h',pr:['≥90: full; 60–90: 500 mg q6h','500 mg q8h','500 mg q12h','<15: avoid unless HD within 48 h']},
-'Meropenem':{cv:'202220',pa:'1 g IV q8h',pr:['>50: 1 g q8h','26–50: 1 g q12h','10–25: 500 mg q12h','<10: 500 mg q24h']},
-'Tigecycline':{cv:'222022',pa:'100 mg load, then 50 mg q12h',pr:null,pn:'No renal change.',rs:1},
-'Metronidazole':{cv:'000020',pa:'500 mg q8h',pr:null,pn:'No renal change; give after HD.'},
-'Clindamycin':{cv:'210020'},
-'Nafcillin':{cv:'200000',pa:'500 mg–1 g q4h',pr:null,pn:'No renal change.'}
+'Vancomycin':{cv:'220000',pa:'15–20 mg/kg IV q8h (500 mg q6h if weight cannot be taken); loading 25 mg/kg once if critically ill. Infuse ≤10 mg/min (1 g over ≥100 min) to avoid red man syndrome; antihistamine premedication not recommended.',pr:['>90–<130: 15–20 mg/kg q8–12h; 60–90: 15–20 mg/kg q12h','50–59: 15–20 mg/kg q12h; 30–49: 10–15 mg/kg q24h','10–15 mg/kg q24h','<15: 10–15 mg/kg q48–72h'],hd:'IHD: 25 mg/kg load (followed the same day by a full session), then 500 mg after each session (or 500 mg–1 g q24h after HD). PD: 20–25 mg/kg load, level at 48–72 h, then usually 10–15 mg/kg by level.',pn:'Use troughs to dose in renal impairment. Trough 15–20 mg/L for MRSA bacteraemia, endocarditis, meningitis, pneumonia, osteomyelitis and septic arthritis.'},
+'Teicoplanin':{cv:'220000',pa:'6–12 mg/kg IV q12h for 3–5 doses, then 6–12 mg/kg once daily (practice at PGIMER: 400 mg load, then 200 mg q24h).',pr:['No change until day 4; after day 4, CrCl 30–80: half dose','After day 4: half dose (full dose q48h, or half dose daily)','After day 4 (CrCl <30): one-third dose (full dose q72h, or one-third daily)','One-third dose, including haemodialysis'],pn:'From day 4 adjust to trough ≥10 mg/L (HPLC) or ≥15 mg/L (FPIA).'},
+'Daptomycin':{cv:'220000',pa:'6 mg/kg IV q24h (VRE endocarditis 10–12 mg/kg/day)',pr:['No change','No change','<30: same dose q48h','Same dose q48h'],hd:'IHD and PD: dose as CrCl <30, given after dialysis.'},
+'Linezolid':{cv:'220000',pa:'600 mg IV or PO q12h',pr:null,hd:'About 30% removed by dialysis: no dose change, but give the second daily dose after HD.',pn:'No renal adjustment. Restricted drug. Myelosuppression, neuropathy, serotonergic interactions with long use.',rs:1},
+'Amoxicillin (oral)':{cv:'201000',pa:'250–1000 mg PO q8h',pr:['No change','No change','10–30: same dose q12h','<10: same dose q24h'],hd:'250–500 mg q24h, given after HD on dialysis days.'},
+'Clarithromycin':{cv:'201002',pa:'0.5–1 g PO q12h',pr:['No change','No change','<30: 50% dose q12h','50% dose q12h'],pn:'In severe renal impairment with liver impairment, reduce dose or lengthen interval.'},
+'Erythromycin':{cv:'201002',pa:'PO 250–500 mg q6–12h; IV 15–20 mg/kg/day ÷ q6–8h',pr:['No change','No change','No change','<10: 50% dose, same interval'],hd:'HD/CAPD: dose as CrCl <10.'},
+'Minocycline':{cv:'212002',pa:'IV or PO: 200 mg once, then 100 mg q12h (max 400 mg/day)',pr:['≥80: no change; <80: max 200 mg/day','Max 200 mg/day','Max 200 mg/day','Max 200 mg/day'],pn:'Extended-release oral form: no labelled renal adjustment; consider lower dose or longer interval.'},
+'Amikacin':{cv:'102200',pa:'15 mg/kg IV once daily',pr:['60–90: 15 mg/kg q24h','40–59: 15 mg/kg q36h','20–39: 15 mg/kg q48h','<20: dose by levels'],hd:'Dose by plasma level; otherwise usual dose after the session.',pn:'Monitor levels; target trough 5–10 mg/L. Do not combine with cefepime or cloxacillin in the same line (incompatible).'},
+'Gentamicin':{cv:'102200',pa:'1.5–2.5 mg/kg IV q8h (endocarditis 3 mg/kg/day)',pr:['51–90: 60–90% dose q8–12h','10–50: 30–70% dose q12h','10–50: 30–70% dose q12h','<10: 20–30% dose q24–48h'],hd:'Dose by plasma level; otherwise usual dose after the session.',pn:'Monitor levels; target trough 2 mg/L.'},
+'Ciprofloxacin':{cv:'102202',pa:'400 mg IV q12h (oral 500 mg q12h)',pr:['No change','No change','<30: same dose q24h (q8h regimen → q12h)','Same dose q24h'],hd:'IHD 200–400 mg q24h; PD 250–500 mg q24h.',pn:'Use with caution in severe hepatic impairment. Avoid in pregnancy.'},
+'Levofloxacin':{pa:'500 mg PO/IV once daily'},
+'Ceftriaxone':{cv:'202000',pa:'1–2 g IV once daily (or q12h); meningitis or encephalitis 2 g q12h',pr:null,pn:'No renal adjustment; max 2 g/day if both kidney and liver are impaired.'},
+'Cefotaxime':{cv:'202000',pa:'1–2 g IV q8h (SBP 2 g q8h)',pr:['No change','10–50: same dose q12h','Same dose q12h','<10: same dose q24h'],hd:'IHD 1–2 g q24h after session; PD 1 g q24h.'},
+'Ceftazidime':{cv:'102200',pa:'1 g IV q8h over 30 min; anti-Pseudomonal 2 g q8h',pr:['>50: no change','31–50: 1 g q12h','16–30: 1 g q24h','<15: 500 mg q24h'],hd:'Give after dialysis.'},
+'Colistin (CMS)':{cv:'002200',pa:'9 MIU IV loading dose (always, whatever the renal function); maintenance from 24 h, max 3–4.5 MIU q12h. VAP (MDR GNB): add inhaled 4.5 MIU q8h via the ventilator circuit. Intrathecal/intraventricular: 125,000–150,000 IU q24h, preservative-free.',pr:['>70: no change; 40–70: 6–8 MIU q24h or 3 MIU q12h','40–70: 6–8 MIU q24h or 3 MIU q12h; 10–40: 4 MIU q24h or 2 MIU q12h','10–40: 4 MIU q24h or 2 MIU q12h','<10: 1.5 MIU q12h'],hd:'HD or PD: 1.5 MIU q12h, given after HD on HD days (policy also lists 9 MIU load then 3.9 MIU after sessions).',pn:'1 MIU CMS = 80 mg CMS = 34 mg colistin base. Intrathecal dose needs no renal change. Poor lung and CNS penetration; restricted drug.',rs:1},
+'Polymyxin B':{cv:'002200',pa:'Load 20,000–25,000 U/kg, then 12,500–15,000 U/kg IV q12h starting 12 h after the load. Intrathecal 50,000 U q24h; inhaled 500,000 U q12h (β2-agonist 20 min before).',pr:null,pn:'No renal adjustment (clearance unchanged in renal impairment). 10,000 U = 1 mg.'},
+'Fosfomycin (IV)':{cv:'101000',pa:'12–24 g/day IV in 2–3 divided doses (max 8 g/dose). Oral: 3 g single dose for uncomplicated cystitis.',pr:['>80: no change; 40–80: use with caution','CrCl 40: 70% of daily dose; 30: 60% (in 2–3 doses)','CrCl 20: 40% of daily dose (in 2–3 doses)','CrCl 10: 20% of daily dose (in 1–2 doses)'],pn:'In renal impairment double the first (loading) dose, max 8 g. Coverage shown is for urinary isolates.'},
+'Cefuroxime':{cv:'201000',pa:'1.5 g IV q8h (oral cystitis 250 mg q12h)',pr:['No change','>30: no change','10–30: 1.5 g q12h','<10: 1.5 g q24h'],hd:'Give after dialysis.'},
+'Cefepime':{cv:'202200',pa:'1 g IV q8–12h over 30 min',pr:['>60: 1 g q12h','30–60: 1 g q24h','11–29: 500 mg q24h','<11: 250 mg q24h'],hd:'Give after dialysis.',pn:'4th-generation cephalosporin: restricted. Do not co-infuse with amikacin.',rs:1},
+'Cotrimoxazole':{cv:'212001',pa:'Varies by indication; high dose 15–20 mg/kg/day IV (as trimethoprim). Brain abscess (immunocompromised) 5 mg/kg TMP IV q8h. IV: dilute in D5W, infuse over 60–90 min; never IM.',pr:['No change','>30: no change','15–30: 50% dose','<15: not recommended (contraindicated)'],pn:'DS tablet = TMP 160 / SMX 800 mg; SS tablet = 80 / 400 mg. Avoid TMP in 1st trimester and SMX in 3rd.'},
+'Amoxicillin-clavulanate (IV)':{cv:'201020',pa:'Oral: 500/125 mg q8h (625 mg TDS), 875/125 mg q12h, or 1000/62.5 mg XR q12h. IV: 1.2 g q8h (as used in the policy\u2019s syndromic tables).',pr:['No change','No change','10–30: 250/125 mg q12h (875 regimen: 500/125 mg q12h); XR not if <30','<10: 250/125 mg q24h (875 regimen: 500/125 mg q24h)'],hd:'Give after dialysis.',pn:'Already covers anaerobes: do not add metronidazole or clindamycin. Contraindicated after previous amoxicillin-clavulanate hepatitis.'},
+'Ampicillin-sulbactam':{cv:'201020',pa:'1.5–3 g IV q6h',pr:['1.5–3 g q6–8h','≥30: 1.5–3 g q6–8h','15–29: 1.5–3 g q12h','5–14: 1.5–3 g q24h'],hd:'Give after dialysis.',pn:'Already covers anaerobes: do not add metronidazole or clindamycin.'},
+'Piperacillin-tazobactam':{cv:'202220',pa:'4.5 g IV q6h as an extended 3–4 h infusion',pr:['No change','20–40: 3.375 g q6h','<20: 2.25 g q6h','<20: 2.25 g q6h'],hd:'IHD: dose as CrCl <20, plus 0.75 g after each session. PD: as CrCl <20.',pn:'For a 3.375 g q6h regimen: CrCl 20–40 → 2.25 g q6h; <20 → 2.25 g q8h. Already covers anaerobes.'},
+'Cefoperazone-sulbactam':{cv:'102210',pa:'1–2 g (as cefoperazone) IV q12h; max sulbactam 4 g/day. Pyelonephritis: 3 g q12h.',pr:null,pn:'No adjustment at low doses; watch the sulbactam dose in renal impairment.'},
+'Imipenem-cilastatin':{cv:'202220',pa:'500 mg IV q6h or 1 g q8h (as imipenem), each infused over 2–3 h',pr:['≥90: no change; 60–89: 500 mg q6h','500 mg q8h','500 mg q12h','<15: do not give unless HD within 48 h'],hd:'IHD: dose as CrCl <30.',pn:'Already covers anaerobes. In pregnancy meropenem is preferred over imipenem.'},
+'Meropenem':{cv:'202220',pa:'1 g IV q8h over 1 h; meningitis 1–2 g q8h, each over 2–3 h',pr:['>50: no change','26–50: 1 g q12h','10–25: 500 mg q12h','<10: 500 mg q24h'],hd:'IHD 500 mg q24h; PD 1 g q24h.',pn:'Already covers anaerobes.'},
+'Tigecycline':{cv:'222022',pa:'100 mg IV load, then 50 mg q12h',pr:null,pn:'No renal adjustment. Restricted drug. Already covers anaerobes.',rs:1},
+'Metronidazole':{cv:'000020',pa:'500 mg PO/IV q8h (amoebic dysentery 800 mg PO TDS; liver abscess 750 mg IV)',pr:null,hd:'HD/CAPD: give after dialysis.',pn:'No renal adjustment. Severe liver failure: consider 500 mg once or twice daily. Avoid in 1st trimester. Only add to anaerobe-covering drugs for amoebiasis or C. difficile.'},
+'Clindamycin':{cv:'210020',pa:'600–900 mg IV q8h (oral 300–450 mg q6–8h)',pr:null,pn:'Moderate–severe liver disease: use with caution and monitor liver enzymes. Add to anaerobe-covering drugs only for toxin-producing infection such as gas gangrene or necrotising fasciitis.'},
+'Nafcillin':{cv:'200000',pa:'500 mg IV q4h; severe infection 1 g q4h; MSSA endocarditis 12 g/day ÷ q4–6h (preferred if available)',pr:null,pn:'No renal adjustment. Good CNS penetration.'},
+'Oxacillin':{pa:'MSSA endocarditis 12 g/day IV ÷ 4–6 doses'},
+'Doxycycline':{pa:'100 mg IV/PO q12h',pn:'No renal adjustment. Avoid in pregnancy.'},
+'Azithromycin':{pa:'500 mg once daily; enteric fever 1 g once, then 500 mg daily (or 1 g daily) for 5–7 days',pn:'No dose adjustment in hepatic impairment, but may derange enzymes. IV route may raise cardiac risk.'},
+'Nitrofurantoin':{pa:'100 mg PO q12h for 5–7 days (cystitis, asymptomatic bacteriuria)',pn:'Urine only: not for pyelonephritis or renal parenchymal infection. Avoid in 1st trimester and at term.'},
+'Cefixime':{pa:'200 mg PO q12h (cystitis 400 mg q12h; enteric fever 14 days)'},
+'Cephalexin':{pa:'500 mg PO q12h (skin 250–500 mg q6h)'},
+'Rifampicin':{pa:'Non-TB use, always combined: prosthetic valve endocarditis 300 mg IV/PO q8h; MRSA brain abscess 600 mg OD or 300–450 mg q12h; meningococcal prophylaxis 600 mg q12h × 2 days',pn:'Never as monotherapy for Staphylococcus.'},
+// ---- antiviral / antifungal (Section XIII) ----
+'Aciclovir (IV)':{pa:'IV mucocutaneous 5 mg/kg q8h (immunocompromised 6.2 mg/kg); HSV encephalitis, meningitis or VZV 10 mg/kg q8h (immunocompromised 12.4 mg/kg). Oral 200–800 mg 5×/day.',pr:['No change','25–50: same dose q12h','10–24: same dose q24h','<10: half dose q24h (2.5–3.1 or 5–6.2 mg/kg)'],hd:'Dialysable (~60% removed in 6 h): dose after HD. PD: as CrCl <10.',pn:'Oral 800 mg 5×/day: CrCl 11–25 → q8h; <10 → q12h.'},
+'Amphotericin B liposomal':{pa:'L-AMB 3–5 mg/kg IV q24h (conventional AMB 0.5–1 mg/kg q24h). Reconstitute in 5% dextrose, not saline.',pr:null,pn:'No renal dose adjustment. Safest antifungal in pregnancy.'},
+'Caspofungin':{pa:'70 mg IV load on day 1, then 50 mg daily',pr:null,pn:'No renal adjustment. May raise liver enzymes; anidulafungin is the safest echinocandin in liver disease.'},
+'Fluconazole':{pa:'Invasive candidiasis 800 mg day 1, then 400 mg/day. Oesophageal/oropharyngeal 400 mg day 1, then 200–400 mg/day.',pr:['No change','≥30: no change','10–29: 800 mg load, then 50% maintenance q24h','<10: 800 mg load, then 25% maintenance q24h'],hd:'PD: 50% dose q24h.',pn:'Avoid in pregnancy beyond a single 150 mg dose.'},
+'Ganciclovir':{pa:'Induction 5 mg/kg IV q12h; maintenance 5 mg/kg q24h',pr:['≥70: no change; 50–69: induction 2.5 mg/kg q12h, maintenance 2.5 mg/kg q24h','50–59: as above; 25–49: induction 2.5 mg/kg q24h, maintenance 1.25 mg/kg q24h','25–49: as above; 10–24: induction 1.25 mg/kg q24h, maintenance 0.625 mg/kg q24h','<10: induction 1.25 mg/kg, maintenance 0.625 mg/kg, 3×/week'],hd:'Dialysable (~50%): dose after HD. PD: as CrCl <10.'},
+'Valganciclovir':{pa:'Induction 900 mg PO q12h; maintenance 900 mg q24h',pr:['≥60: no change','40–59: 50% dose, same interval; 30–39: induction 50% q24h, maintenance 50% q48h','25–29: induction 50% q24h, maintenance 50% q48h; 15–24: induction 50% q48h, maintenance 50% twice weekly','<10 or dialysis: not recommended'],pn:'Not recommended on dialysis.'},
+'Voriconazole':{pa:'6 mg/kg IV q12h × 2 doses, then 4 mg/kg q12h (oral 400 mg q12h × 2, then 200 mg q12h)',pr:null,hd:'HD/PD: caution with IV form (cyclodextrin vehicle accumulates).',pn:'Child-Pugh A–B: usual loading dose, then 50% maintenance. TDM: trough >1 mg/L.'},
+'Flucytosine':{pa:'25 mg/kg PO q6h, always with amphotericin B',pn:'Marrow suppression; levels advised.'},
+'Posaconazole':{pa:'300 mg q12h on day 1, then 300 mg once daily (mucormycosis step-down)'}
 };
 const CVL=['Gram +ve','MRSA','Gram −ve','Pseudomonas','Anaerobes','Atypicals'];
-const PBL=['CrCl ≥60','CrCl 30–59','CrCl 15–29','CrCl <15 / HD'];
+const PBL=['CrCl ≥60','CrCl 30–59','CrCl 15–29','CrCl <15'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+D.forEach(d=>{const P=PG[d.n];if(P&&P.pa){d.a0=d.a;d.a=P.pa}});
 D.sort((x,y)=>x.n.localeCompare(y.n));
 const classes=['All',...new Set(D.map(d=>d.c))];
 let cls='All',band=null,pband=null,mode='A';
 const needsAdj=d=>!!(d.r||(PG[d.n]&&PG[d.n].pr));
 const covHTML=cv=>`<span class="cv">${CVL.map((l,i)=>`<span class="c${cv[i]}">${cv[i]==='2'?'●':cv[i]==='1'?'◐':'–'} ${l}</span>`).join('')}</span>`;
-$('cvt').innerHTML=`<thead><tr><th>Drug</th>${['GP','MRSA','GN','Pseud','Anaer','Atyp'].map((l,i)=>`<th title="${CVL[i]}">${l}</th>`).join('')}</tr></thead><tbody>${Object.keys(PG).sort().map(k=>`<tr><td>${esc(k)}</td>${[...PG[k].cv].map(c=>`<td><i class="dt d${c}"></i></td>`).join('')}</tr>`).join('')}</tbody>`;
+$('cvt').innerHTML=`<thead><tr><th>Drug</th>${['GP','MRSA','GN','Pseud','Anaer','Atyp'].map((l,i)=>`<th title="${CVL[i]}">${l}</th>`).join('')}</tr></thead><tbody>${Object.keys(PG).filter(k=>PG[k].cv).sort().map(k=>`<tr><td>${esc(k)}</td>${[...PG[k].cv].map(c=>`<td><i class="dt d${c}"></i></td>`).join('')}</tr>`).join('')}</tbody>`;
 const BL=['GFR >50','GFR 10–50','GFR <10','Dialysis'];
 
 $('chips').innerHTML=classes.map(c=>`<button aria-pressed="${c==='All'}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
@@ -336,25 +379,26 @@ function rowHTML(d){
   const adj=!!d.r,P=PG[d.n],padj=!!(P&&P.pr);
   const cells=adj?[d.r[0],d.r[1],d.r[2],d.h||'As for GFR <10']:null;
   const open=(band!==null&&adj)||(pband!==null&&padj);
-  const pgBlock=P&&P.pa?`<div class="pgh">PGIMER adult policy 2020</div>
-   <div class="row"><b>Adult (PGIMER)</b><span>${esc(P.pa)}</span></div>
+  const pgBlock=P&&(padj||P.hd||P.pn)?`<div class="pgh">Adult renal dosing · PGIMER policy 2020</div>
    ${padj?`<div class="scroll"><table class="rt"><thead><tr>${PBL.map(l=>`<th>${l}</th>`).join('')}</tr></thead><tbody><tr>${P.pr.map((t,i)=>`<td${pband===i?' class="on"':''}>${esc(t)}</td>`).join('')}</tr></tbody></table></div>`:''}
+   ${P.hd?`<div class="row"><b>Dialysis</b><span>${esc(P.hd)}</span></div>`:''}
+   ${!padj&&P.pr===null?`<div class="row"><b>Renal</b><span>No renal adjustment (PGIMER)</span></div>`:''}
    ${P.pn?`<div class="row"><b>PGIMER note</b><span>${esc(P.pn)}</span></div>`:''}`:'';
   return `<details class="dr"${open?' open':''}><summary><span class="nm">${esc(d.n)}<div class="cl">${esc(d.c)}</div></span>${P&&P.rs?'<span class="tag rs">Restricted</span>':''}${P&&P.pa?'<span class="tag bk">PGIMER</span>':''}${d.b==='book'?'<span class="tag bk">Book ✓</span>':d.b==='differs'?'<span class="tag df">Check</span>':''}<span class="tag ${adj||padj?'adj':'no'}">${adj||padj?'Renal adjust':'No renal adjust'}</span></summary>
   <div class="body">
-   ${P?`<div class="row"><b>Covers</b>${covHTML(P.cv)}</div>`:''}
+   ${P&&P.cv?`<div class="row"><b>Covers</b>${covHTML(P.cv)}</div>`:''}
    <div class="row"><b>Child</b><span>${esc(d.p)}</span></div>
    <div class="row"><b>Source</b><span class="src ${d.b||''}">${d.b==='book'?`✓ Child dose checked against <i>Drug Dosages in Children</i>, 10th ed.${d.pg?` (PDF page ${d.pg})`:''}`:d.b==='differs'?`⚠ Differs from <i>Drug Dosages in Children</i>${d.pg?` (PDF page ${d.pg})`:''}: see note`:`Not covered in <i>Drug Dosages in Children</i>; from other references`}${d.bn?`<br>${esc(d.bn)}`:''}</span></div>
-   <div class="row"><b>Adult</b><span>${esc(d.a)}</span></div>
+   <div class="row"><b>Adult</b><span>${esc(d.a)}${P&&P.pa?'<br><span class="src book">✓ PGIMER Antimicrobial Policy for Adults 2020</span>':''}</span></div>
    ${pgBlock}
-   ${adj?`${P&&P.pa?'<div class="pgh" style="color:#51627a">General renal table (use for children)</div>':''}<div class="scroll"><table class="rt"><thead><tr>${BL.map(l=>`<th>${l}</th>`).join('')}</tr></thead><tbody><tr>${cells.map((t,i)=>`<td${band===i?' class="on"':''}>${esc(t)}</td>`).join('')}</tr></tbody></table></div>`
-        :padj?(d.h?`<div class="row"><b>Dialysis</b><span>${esc(d.h)}</span></div>`:''):`<div class="row"><b>Renal</b><span>${N}${d.h?' · Dialysis: '+esc(d.h):''}</span></div>`}
+   ${adj?`${P&&P.pa?'<div class="pgh" style="color:#51627a">General renal table (children; not from the policy)</div>':''}<div class="scroll"><table class="rt"><thead><tr>${BL.map(l=>`<th>${l}</th>`).join('')}</tr></thead><tbody><tr>${cells.map((t,i)=>`<td${band===i?' class="on"':''}>${esc(t)}</td>`).join('')}</tr></tbody></table></div>`
+        :P&&P.pa?'':`<div class="row"><b>Renal</b><span>${N}${d.h?' · Dialysis: '+esc(d.h):''}</span></div>`}
    ${d.nt?`<div class="row"><b>Note</b><span>${esc(d.nt)}</span></div>`:''}
   </div></details>`;
 }
 function render(){
   const q=$('q').value.trim().toLowerCase(),only=$('onlyAdj').checked,ob=$('onlyBook').checked,cv=$('cov').value;
-  const L=D.filter(d=>(cls==='All'||d.c===cls)&&(!only||needsAdj(d))&&(!ob||d.b==='book')&&(!cv||(PG[d.n]&&PG[d.n].cv[+cv]!=='0'))&&(!q||[d.n,d.c,d.p,d.a,d.nt||'',d.h||'',...(d.r||[]),...(PG[d.n]?[PG[d.n].pa||'',PG[d.n].pn||'',PG[d.n].rs?'restricted':'',...(PG[d.n].pr||[])]:[])].join(' ').toLowerCase().includes(q)));
+  const L=D.filter(d=>(cls==='All'||d.c===cls)&&(!only||needsAdj(d))&&(!ob||d.b==='book')&&(!cv||(PG[d.n]&&PG[d.n].cv&&PG[d.n].cv[+cv]!=='0'))&&(!q||[d.n,d.c,d.p,d.a,d.nt||'',d.h||'',...(d.r||[]),...(PG[d.n]?[PG[d.n].pa||'',PG[d.n].pn||'',PG[d.n].hd||'',PG[d.n].rs?'restricted':'',...(PG[d.n].pr||[])]:[])].join(' ').toLowerCase().includes(q)));
   $('count').textContent=`${L.length} of ${D.length} drugs`+(band!==null?` · showing ${BL[band]}`:'')+(pband!==null?` · antibiotics ${PBL[pband]}`:'');
   $('list').innerHTML=L.length?L.map(rowHTML).join(''):'<div class="empty">No drug matches. Try a generic name.</div>';
 }
