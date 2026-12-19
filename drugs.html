@@ -48,6 +48,11 @@ h2{font-size:17px;margin:0 0 8px}
 .rt td.on{background:var(--ambt);outline:2px solid var(--amb);outline-offset:-2px;font-weight:600}
 .scroll{overflow-x:auto}
 .empty{padding:24px;text-align:center;color:var(--mut)}
+.cv{display:inline-flex;flex-wrap:wrap;gap:4px}.cv span{font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:6px;background:#eef1f6;color:#8a97ab}
+.cv .c2{background:#dff3e7;color:#0f7b4e}.cv .c1{background:#fff3e2;color:#b25e00}
+.tag.rs{background:#f1e6fd;color:#6a1fb0}.pgh{font-size:12px;font-weight:800;color:#0a3d96;margin-top:10px}
+.cvt td,.cvt th{text-align:center;padding:4px 5px;font-size:13px}.cvt td:first-child,.cvt th:first-child{text-align:left;white-space:nowrap}
+.dt{display:inline-block;width:13px;height:13px;border-radius:50%;vertical-align:middle}.d2{background:#0f7b4e}.d1{background:linear-gradient(90deg,#b25e00 50%,#fff 50%);border:1.5px solid #b25e00}.d0{width:9px;height:2px;border-radius:1px;background:#c3ccd9}.cvt td:first-child{white-space:normal;font-size:12.5px}.cvt th{font-size:11px;padding:4px 3px}
 .disc{font-size:12.5px;color:var(--mut);background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:14px}
 </style>
 </head>
@@ -64,7 +69,8 @@ h2{font-size:17px;margin:0 0 8px}
     <div class="ad"><label for="age">Age (yr)</label><input id="age" type="number" inputmode="decimal" step="any"></div>
     <div class="ad"><label for="sex">Sex</label><select id="sex"><option value="m">Male</option><option value="f">Female</option></select></div>
     <div class="ad"><label for="wt">Weight (kg)</label><input id="wt" type="number" inputmode="decimal" step="any"></div>
-    <div class="ch" hidden><label for="ht">Height (cm)</label><input id="ht" type="number" inputmode="decimal" step="any"></div>
+    <div><label for="ht">Height (cm)</label><input id="ht" type="number" inputmode="decimal" step="any"></div>
+    <div class="ad"><label for="wb">C–G weight</label><select id="wb"><option value="ibw">Ideal (PGIMER)</option><option value="abw">Actual</option></select></div>
     <div><label for="cr">Serum creatinine</label><input id="cr" type="number" inputmode="decimal" step="any"></div>
     <div><label for="cu">Unit</label><select id="cu"><option value="mg">mg/dL</option><option value="um">µmol/L</option></select></div>
   </div>
@@ -75,6 +81,14 @@ h2{font-size:17px;margin:0 0 8px}
     <button data-b="2" aria-pressed="false">&lt;10</button>
     <button data-b="3" aria-pressed="false">Dialysis</button>
   </div>
+  <div class="note" style="margin-top:10px;font-weight:700">Adult antibiotics · PGIMER policy bands</div>
+  <div class="seg" role="group" aria-label="PGIMER antibiotic band" style="margin-top:4px;flex-wrap:wrap">
+    <button data-p="0" aria-pressed="false">≥60</button>
+    <button data-p="1" aria-pressed="false">30–59</button>
+    <button data-p="2" aria-pressed="false">15–29</button>
+    <button data-p="3" aria-pressed="false">&lt;15 / HD</button>
+  </div>
+  <p class="note">The PGIMER policy uses Cockcroft–Gault with <b>ideal body weight</b> (men 50 + 0.91 × (height − 152.4); women 45.5 + 0.91 × (height − 152.4)); enter height for this. Without height, actual weight is used. The first band row applies to every other drug; the second to the PGIMER antibiotic table. On dialysis, give penicillins, cephalosporins, aminoglycosides and metronidazole <b>after</b> the session.</p>
   <p class="note">mL/min (adults) or mL/min/1.73 m² (children). Estimates are unreliable when creatinine is changing quickly, as in early post-bypass AKI.</p>
 </div>
 
@@ -82,13 +96,20 @@ h2{font-size:17px;margin:0 0 8px}
   <input id="q" type="search" placeholder="Search drug, class or note, e.g. meropenem, renal, QT" aria-label="Search drugs">
   <div class="chips" id="chips" role="group" aria-label="Drug class"></div>
   <label class="opt"><input type="checkbox" id="onlyAdj"> Only drugs needing renal adjustment</label>
+  <div class="opt"><label for="cov" style="margin:0;font-size:13.5px;font-weight:400">Antibiotics that cover</label><select id="cov" style="width:auto;min-height:36px;padding:4px 8px;font-size:14px"><option value="">any organism</option><option value="1">MRSA</option><option value="2">Gram −ve</option><option value="3">Pseudomonas</option><option value="4">Anaerobes</option><option value="5">Atypicals</option></select></div>
   <label class="opt"><input type="checkbox" id="onlyBook"> Only child doses checked against the book</label>
 </div>
+<details class="card" id="covmap" style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:800">Antibiotic coverage map · PGIMER adult policy 2020</summary>
+  <div class="scroll"><table class="rt cvt" id="cvt"></table></div>
+  <p class="note"><i class="dt d2"></i> reliable · <i class="dt d1"></i> partial / some organisms · <i class="dt d0"></i> no useful cover. GP Gram-positive, GN Gram-negative, Pseud Pseudomonas, Anaer anaerobes, Atyp atypicals. Coverage colours are general pharmacology from the visual summary, not tabulated by the policy itself; check the local antibiogram.</p>
+  <p class="note"><b>MRSA-active:</b> vancomycin, teicoplanin, linezolid, daptomycin, tigecycline (minocycline and cotrimoxazole partly). <b>Restricted in the policy:</b> linezolid, tigecycline, 4th/5th-generation cephalosporins, aztreonam, colistin.</p>
+  <p class="note"><b>Already cover anaerobes, so do not add metronidazole or clindamycin:</b> amoxicillin-clavulanate, ampicillin-sulbactam, piperacillin-tazobactam, carbapenems, tigecycline. Exceptions: amoebiasis and C. difficile (metronidazole), gas gangrene (clindamycin).</p>
+</details>
 <div class="count" id="count"></div>
 <div id="list"></div>
 
 <div class="disc">
-  <b>About this list.</b> Child doses marked <b>Book ✓</b> were checked against and corrected to <i>Drug Dosages in Children</i> (Singh &amp; Deorari, 10th ed., CBS); PDF page numbers are given so you can verify them. Entries marked <b>Check</b> differ from the book or the book appears to contain a misprint. All other child doses, every adult dose and all renal-band adjustments come from general reference knowledge (BNF/BNFc, product information, standard renal-dosing tables) and have not been checked against a source: the book has no drug-by-drug renal table, only the general rule of reducing maintenance doses or lengthening intervals by creatinine clearance. Neonatal dosing, ECMO, CRRT and hepatic failure need separate dosing. Verify against your unit formulary and pharmacist before use.</div>
+  <b>About this list.</b> Child doses marked <b>Book ✓</b> were checked against and corrected to <i>Drug Dosages in Children</i> (Singh &amp; Deorari, 10th ed., CBS); PDF page numbers are given so you can verify them. Entries marked <b>Check</b> differ from the book or the book appears to contain a misprint. All other child doses, every adult dose and all renal-band adjustments come from general reference knowledge (BNF/BNFc, product information, standard renal-dosing tables) and have not been checked against a source: the book has no drug-by-drug renal table, only the general rule of reducing maintenance doses or lengthening intervals by creatinine clearance. <br><br><b>PGIMER section.</b> Adult antibiotic doses, the four-band renal table and the coverage map marked <b>PGIMER</b> come from the visual summary of the <i>PGIMER Adult Antimicrobial Policy 2020</i> (renal table, Section XIII). These apply to adults only; for children use the child dose and the general renal table. Neonatal dosing, ECMO, CRRT and hepatic failure need separate dosing. Verify against your unit formulary and pharmacist before use.</div>
 </div>
 
 <script>
@@ -97,6 +118,14 @@ h2{font-size:17px;margin:0 0 8px}
 const N='No adjustment';
 const D=[
 // ---------- Antibiotics ----------
+{n:'Amoxicillin (oral)',c:'Antibiotic',p:'Mild infection 25–50 mg/kg/day ÷ q8–12h; severe infection, otitis media or enteric fever 80–100 mg/kg/day ÷ q6h',a:'250 mg–1 g PO q8h',b:'book',pg:71},
+{n:'Ampicillin-sulbactam',c:'Antibiotic',p:'100–200 mg/kg/day (as ampicillin) ÷ q6h IV',a:'1.5–3 g IV q6h',h:'Dose after HD',b:'book',pg:72},
+{n:'Cefotaxime',c:'Antibiotic',p:'100–150 mg/kg/day ÷ q6–8h; meningitis 200 mg/kg/day ÷ q6h',a:'1–2 g IV q8h',h:'Dose after HD',b:'book',pg:64},
+{n:'Clarithromycin',c:'Antibiotic',p:'15 mg/kg/day PO ÷ q12h (not evaluated under 6 months)',a:'0.5–1 g PO q12h',nt:'QT prolongation; many CYP3A4 interactions (amiodarone, statins).',b:'book',pg:70},
+{n:'Erythromycin',c:'Antibiotic',p:'Oral 30–50 mg/kg/day ÷ q6h; IV 5 mg/kg/dose q6–8h over 20–60 min',a:'PO 250–500 mg q6–12h; IV 15–20 mg/kg/day ÷ q6–8h',nt:'QT prolongation; also used as a prokinetic.',b:'book',pg:70},
+{n:'Fosfomycin (IV)',c:'Antibiotic',p:'Not covered in the book; seek ID/pharmacy advice',a:'12–24 g/day ÷ 2–3 doses (max 8 g/dose)',nt:'Sodium load (~14 mmol/g): watch fluid and sodium.',b:'notin'},
+{n:'Minocycline',c:'Antibiotic',p:'Over 8 years: 4 mg/kg load, then 4 mg/kg/day ÷ q12h',a:'200 mg load, then 100 mg q12h',nt:'Avoid under 8 years. Vertigo, autoimmune hepatitis.',b:'book',pg:80,bn:'The book lists renal failure as a contraindication; the PGIMER policy caps the dose at 200 mg/day instead.'},
+{n:'Nafcillin',c:'Antibiotic',p:'Not covered in the book (cloxacillin is the usual alternative)',a:'500 mg–1 g IV q4h',b:'notin'},
 {n:'Amikacin',c:'Antibiotic',p:'15–20 mg/kg/day IV once daily, infused over 1 h',a:'15 mg/kg IV q24h (max 1.5 g)',r:['Usual dose; levels','15 mg/kg, interval q36–48h by levels','15 mg/kg q48–72h by levels'],h:'Dose after HD; redose by pre-HD level',nt:'Nephro- and ototoxic. Trough <5 mg/L.',b:'book',pg:60},
 {n:'Amoxicillin-clavulanate (IV)',c:'Antibiotic',p:'IV 50–100 mg/kg/day (amoxicillin) ÷ q6–8h; oral 25–50 mg/kg/day ÷ q8–12h',a:'1.2 g IV q8h',r:['Usual dose','CrCl 10–30: 1.2 g then 600 mg q12h','1.2 g then 600 mg q24h'],h:'Extra dose after HD',b:'book',pg:71},
 {n:'Ampicillin',c:'Antibiotic',p:'100–200 mg/kg/day ÷ q4–6h; meningitis 200–400 mg/kg/day ÷ q4h',a:'1–2 g IV q4–6h',r:['q6h','q6–12h','q12–24h'],h:'Dose after HD',b:'book',pg:72},
@@ -254,58 +283,112 @@ const D=[
 {n:'Vitamin K (phytonadione)',c:'Anticoagulation',p:'Newborn prophylaxis 1 mg (term) or 0.5 mg (preterm) IM; treatment 5–10 mg SC, IM or IV (max 10 mg)',a:'1–10 mg IV over 20–30 min',r:null,b:'book',pg:210}
 ];
 
+// PGIMER Adult Antimicrobial Policy 2020 (visual summary, 2 pages). Coverage map: GP, MRSA, GN, Pseudomonas, Anaerobes, Atypicals (2 reliable, 1 partial, 0 none).
+// pa adult policy dose · pr [CrCl ≥60, 30–59, 15–29, <15 or dialysis] · pn note · rs restricted
+const PG={
+'Vancomycin':{cv:'220000',pa:'15–20 mg/kg q8h (25 mg/kg load if critically ill)',pr:['15–20 mg/kg q8–12h (CrCl 50–90: q12h)','50–90: q12h; <50: 10–15 mg/kg q24h','10–15 mg/kg q24h','<15: q48–72h. HD: 500 mg after session']},
+'Teicoplanin':{cv:'220000',pa:'6–12 mg/kg q12h × 3–5 doses, then daily',pr:['After day 4: half dose','Half dose (q48h)','One-third dose (q72h)','One-third dose']},
+'Linezolid':{cv:'220000',pa:'600 mg q12h',pr:null,pn:'No renal change; give the 2nd daily dose after HD.',rs:1},
+'Daptomycin':{cv:'220000',pa:'6 mg/kg q24h',pr:['6 mg/kg q24h','6 mg/kg q24h (≥30)','Same dose q48h','Same dose q48h, after HD']},
+'Amoxicillin (oral)':{cv:'201000',pa:'250–1000 mg PO q8h',pr:['No change','No change','10–30: q12h','<10: q24h']},
+'Clarithromycin':{cv:'201002',pa:'0.5–1 g PO q12h',pr:['No change','No change','50% dose q12h','50% dose q12h']},
+'Erythromycin':{cv:'201002',pa:'PO 250–500 mg q6–12h; IV 15–20 mg/kg/day ÷ q6–8h',pr:['No change','No change','No change','<10: 50% dose']},
+'Minocycline':{cv:'212002',pa:'200 mg load, then 100 mg q12h',pr:['<80: max 200 mg/day','Max 200 mg/day','Max 200 mg/day','Max 200 mg/day']},
+'Amikacin':{cv:'102200',pa:'15 mg/kg IV once daily',pr:['60–90: 15 mg/kg q24h','40–59: q36h','20–39: q48h, use levels','Levels only; dose after HD']},
+'Gentamicin':{cv:'102200',pa:'1.5–2.5 mg/kg IV q8h',pr:['51–90: 60–90% dose q8–12h','10–50: 30–70% dose q12h','30–70% dose q12h','<10: 20–30% dose q24–48h']},
+'Ciprofloxacin':{cv:'102202',pa:'400 mg IV q12h',pr:['No change','No change','Same dose q24h (<30)','q24h. HD: 200–400 mg']},
+'Ceftriaxone':{cv:'202000',pa:'1–2 g OD',pr:null,pn:'No renal change; max 2 g/day if both kidney and liver are impaired.'},
+'Cefotaxime':{cv:'202000',pa:'1–2 g IV q8h',pr:['No change','10–50: q12h','q12h','<10: q24h']},
+'Ceftazidime':{cv:'102200',pa:'1 g IV q8h (anti-Pseudomonal 2 g q8h)',pr:['≥50: no change','31–50: 1 g q12h','16–30: 1 g q24h','<15: 500 mg q24h']},
+'Colistin (CMS)':{cv:'002200',pa:'9 MIU load (always), then max 3–4.5 MIU q12h',pr:['≥70: no change; 40–70: 3 MIU q12h','40–70: 3 MIU q12h','10–40: 4 MIU q24h or 2 MIU q12h','<10 or HD: 1.5 MIU q12h'],pn:'Full 9 MIU loading dose whatever the renal function.',rs:1},
+'Polymyxin B':{cv:'002200',pa:'20,000–25,000 U/kg load, then 12,500–15,000 U/kg q12h',pr:null,pn:'No renal change.'},
+'Fosfomycin (IV)':{cv:'101000',pa:'12–24 g/day ÷ 2–3 doses (max 8 g/dose)',pr:['>80: no change; 40–80: caution','CrCl 40: 70%, 30: 60% of daily dose','CrCl 20: 40% of daily dose','CrCl 10: 20% of daily dose'],pn:'Coverage shown is for urinary isolates.'},
+'Cefuroxime':{cv:'201000',pa:'1.5 g q8h',pr:['No change','No change (>30)','10–30: 1.5 g q12h','<10: 1.5 g q24h']},
+'Cefepime':{cv:'202200',pa:'1 g q8–12h',pr:['>60: 1 g q12h','30–60: 1 g q24h','11–29: 500 mg q24h','<11: 250 mg q24h'],rs:1},
+'Cotrimoxazole':{cv:'212001',pa:'Varies; high dose 15–20 mg/kg/day IV (as TMP)',pr:['No change','No change (>30)','15–30: 50% dose','<15: AVOID']},
+'Amoxicillin-clavulanate (IV)':{cv:'201020',pa:'Oral: 500/125 mg q8h or 875/125 mg q12h',pr:['No change','No change','10–30: 250/125 mg q12h','<10: 250/125 mg q24h'],pn:'The policy table gives oral doses only.'},
+'Ampicillin-sulbactam':{cv:'201020',pa:'1.5–3 g IV q6h',pr:['1.5–3 g q6–8h','1.5–3 g q6–8h (≥30)','15–29: q12h','5–14: q24h']},
+'Piperacillin-tazobactam':{cv:'202220',pa:'4.5 g IV q6h',pr:['Full dose','20–40: 3.375 g q6h','<20: 2.25 g q6h','2.25 g q6h; HD: +0.75 g after session']},
+'Cefoperazone-sulbactam':{cv:'102210',pa:'1–2 g (as cefoperazone) q12h; max sulbactam 4 g/day',pr:null,pn:'No renal change in the policy; watch the sulbactam dose.'},
+'Imipenem-cilastatin':{cv:'202220',pa:'500 mg q6h or 1 g q8h',pr:['≥90: full; 60–90: 500 mg q6h','500 mg q8h','500 mg q12h','<15: avoid unless HD within 48 h']},
+'Meropenem':{cv:'202220',pa:'1 g IV q8h',pr:['>50: 1 g q8h','26–50: 1 g q12h','10–25: 500 mg q12h','<10: 500 mg q24h']},
+'Tigecycline':{cv:'222022',pa:'100 mg load, then 50 mg q12h',pr:null,pn:'No renal change.',rs:1},
+'Metronidazole':{cv:'000020',pa:'500 mg q8h',pr:null,pn:'No renal change; give after HD.'},
+'Clindamycin':{cv:'210020'},
+'Nafcillin':{cv:'200000',pa:'500 mg–1 g q4h',pr:null,pn:'No renal change.'}
+};
+const CVL=['Gram +ve','MRSA','Gram −ve','Pseudomonas','Anaerobes','Atypicals'];
+const PBL=['CrCl ≥60','CrCl 30–59','CrCl 15–29','CrCl <15 / HD'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 D.sort((x,y)=>x.n.localeCompare(y.n));
 const classes=['All',...new Set(D.map(d=>d.c))];
-let cls='All',band=null,mode='A';
+let cls='All',band=null,pband=null,mode='A';
+const needsAdj=d=>!!(d.r||(PG[d.n]&&PG[d.n].pr));
+const covHTML=cv=>`<span class="cv">${CVL.map((l,i)=>`<span class="c${cv[i]}">${cv[i]==='2'?'●':cv[i]==='1'?'◐':'–'} ${l}</span>`).join('')}</span>`;
+$('cvt').innerHTML=`<thead><tr><th>Drug</th>${['GP','MRSA','GN','Pseud','Anaer','Atyp'].map((l,i)=>`<th title="${CVL[i]}">${l}</th>`).join('')}</tr></thead><tbody>${Object.keys(PG).sort().map(k=>`<tr><td>${esc(k)}</td>${[...PG[k].cv].map(c=>`<td><i class="dt d${c}"></i></td>`).join('')}</tr>`).join('')}</tbody>`;
 const BL=['GFR >50','GFR 10–50','GFR <10','Dialysis'];
 
 $('chips').innerHTML=classes.map(c=>`<button aria-pressed="${c==='All'}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cls=b.dataset.c;[...$('chips').children].forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
 
 function rowHTML(d){
-  const adj=!!d.r;
+  const adj=!!d.r,P=PG[d.n],padj=!!(P&&P.pr);
   const cells=adj?[d.r[0],d.r[1],d.r[2],d.h||'As for GFR <10']:null;
-  return `<details class="dr"${band!==null&&adj?' open':''}><summary><span class="nm">${esc(d.n)}<div class="cl">${esc(d.c)}</div></span>${d.b==='book'?'<span class="tag bk">Book ✓</span>':d.b==='differs'?'<span class="tag df">Check</span>':''}<span class="tag ${adj?'adj':'no'}">${adj?'Renal adjust':'No renal adjust'}</span></summary>
+  const open=(band!==null&&adj)||(pband!==null&&padj);
+  const pgBlock=P&&P.pa?`<div class="pgh">PGIMER adult policy 2020</div>
+   <div class="row"><b>Adult (PGIMER)</b><span>${esc(P.pa)}</span></div>
+   ${padj?`<div class="scroll"><table class="rt"><thead><tr>${PBL.map(l=>`<th>${l}</th>`).join('')}</tr></thead><tbody><tr>${P.pr.map((t,i)=>`<td${pband===i?' class="on"':''}>${esc(t)}</td>`).join('')}</tr></tbody></table></div>`:''}
+   ${P.pn?`<div class="row"><b>PGIMER note</b><span>${esc(P.pn)}</span></div>`:''}`:'';
+  return `<details class="dr"${open?' open':''}><summary><span class="nm">${esc(d.n)}<div class="cl">${esc(d.c)}</div></span>${P&&P.rs?'<span class="tag rs">Restricted</span>':''}${P&&P.pa?'<span class="tag bk">PGIMER</span>':''}${d.b==='book'?'<span class="tag bk">Book ✓</span>':d.b==='differs'?'<span class="tag df">Check</span>':''}<span class="tag ${adj||padj?'adj':'no'}">${adj||padj?'Renal adjust':'No renal adjust'}</span></summary>
   <div class="body">
+   ${P?`<div class="row"><b>Covers</b>${covHTML(P.cv)}</div>`:''}
    <div class="row"><b>Child</b><span>${esc(d.p)}</span></div>
    <div class="row"><b>Source</b><span class="src ${d.b||''}">${d.b==='book'?`✓ Child dose checked against <i>Drug Dosages in Children</i>, 10th ed.${d.pg?` (PDF page ${d.pg})`:''}`:d.b==='differs'?`⚠ Differs from <i>Drug Dosages in Children</i>${d.pg?` (PDF page ${d.pg})`:''}: see note`:`Not covered in <i>Drug Dosages in Children</i>; from other references`}${d.bn?`<br>${esc(d.bn)}`:''}</span></div>
    <div class="row"><b>Adult</b><span>${esc(d.a)}</span></div>
-   ${adj?`<div class="scroll"><table class="rt"><thead><tr>${BL.map(l=>`<th>${l}</th>`).join('')}</tr></thead><tbody><tr>${cells.map((t,i)=>`<td${band===i?' class="on"':''}>${esc(t)}</td>`).join('')}</tr></tbody></table></div>`
-        :`<div class="row"><b>Renal</b><span>${N}${d.h?' · Dialysis: '+esc(d.h):''}</span></div>`}
+   ${pgBlock}
+   ${adj?`${P&&P.pa?'<div class="pgh" style="color:#51627a">General renal table (use for children)</div>':''}<div class="scroll"><table class="rt"><thead><tr>${BL.map(l=>`<th>${l}</th>`).join('')}</tr></thead><tbody><tr>${cells.map((t,i)=>`<td${band===i?' class="on"':''}>${esc(t)}</td>`).join('')}</tr></tbody></table></div>`
+        :padj?(d.h?`<div class="row"><b>Dialysis</b><span>${esc(d.h)}</span></div>`:''):`<div class="row"><b>Renal</b><span>${N}${d.h?' · Dialysis: '+esc(d.h):''}</span></div>`}
    ${d.nt?`<div class="row"><b>Note</b><span>${esc(d.nt)}</span></div>`:''}
   </div></details>`;
 }
 function render(){
-  const q=$('q').value.trim().toLowerCase(),only=$('onlyAdj').checked,ob=$('onlyBook').checked;
-  const L=D.filter(d=>(cls==='All'||d.c===cls)&&(!only||d.r)&&(!ob||d.b==='book')&&(!q||[d.n,d.c,d.p,d.a,d.nt||'',d.h||'',...(d.r||[])].join(' ').toLowerCase().includes(q)));
-  $('count').textContent=`${L.length} of ${D.length} drugs`+(band!==null?` · showing ${BL[band]}`:'');
+  const q=$('q').value.trim().toLowerCase(),only=$('onlyAdj').checked,ob=$('onlyBook').checked,cv=$('cov').value;
+  const L=D.filter(d=>(cls==='All'||d.c===cls)&&(!only||needsAdj(d))&&(!ob||d.b==='book')&&(!cv||(PG[d.n]&&PG[d.n].cv[+cv]!=='0'))&&(!q||[d.n,d.c,d.p,d.a,d.nt||'',d.h||'',...(d.r||[]),...(PG[d.n]?[PG[d.n].pa||'',PG[d.n].pn||'',PG[d.n].rs?'restricted':'',...(PG[d.n].pr||[])]:[])].join(' ').toLowerCase().includes(q)));
+  $('count').textContent=`${L.length} of ${D.length} drugs`+(band!==null?` · showing ${BL[band]}`:'')+(pband!==null?` · antibiotics ${PBL[pband]}`:'');
   $('list').innerHTML=L.length?L.map(rowHTML).join(''):'<div class="empty">No drug matches. Try a generic name.</div>';
 }
 function setBand(b,src){band=b;document.querySelectorAll('[data-b]').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.b===b)));render()}
 document.querySelectorAll('[data-b]').forEach(x=>x.addEventListener('click',()=>{const b=+x.dataset.b;setBand(band===b?null:b)}));
+function setPBand(b){pband=b;document.querySelectorAll('[data-p]').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.p===b)))}
+document.querySelectorAll('[data-p]').forEach(x=>x.addEventListener('click',()=>{const b=+x.dataset.p;setPBand(pband===b?null:b);render()}));
 function setMode(m){mode=m;$('mA').setAttribute('aria-pressed',m==='A');$('mC').setAttribute('aria-pressed',m==='C');
-  document.querySelectorAll('.ad').forEach(e=>e.hidden=m==='C'&&e.querySelector('#age,#sex')!==null);
-  document.querySelectorAll('.ch').forEach(e=>e.hidden=m!=='C');calcGFR()}
+  document.querySelectorAll('.ad').forEach(e=>e.hidden=m==='C'&&e.querySelector('#wt')===null);calcGFR()}
 $('mA').addEventListener('click',()=>setMode('A'));$('mC').addEventListener('click',()=>setMode('C'));
 function calcGFR(){
   let cr=+$('cr').value;if($('cu').value==='um')cr=cr/88.4;
   const age=+$('age').value,wt=+$('wt').value,ht=+$('ht').value,f=$('sex').value==='f';
-  let g=NaN,label='';
+  let g=NaN,label='',wnote='';
   if(cr>0){
-    if(mode==='A'&&age>0&&wt>0){g=(140-age)*wt*(f?0.85:1)/(72*cr);label='CrCl (Cockcroft–Gault)'}
+    if(mode==='A'&&age>0&&wt>0){
+      let w=wt;
+      if($('wb').value==='ibw'){
+        if(ht>0){const ibw=(f?45.5:50)+0.91*(ht-152.4);if(ibw>0){w=ibw;wnote=`IBW ${ibw.toFixed(1)} kg`}}
+        else wnote='actual weight (no height)';
+      }else wnote='actual weight';
+      g=(140-age)*w*(f?0.85:1)/(72*cr);label='CrCl (Cockcroft–Gault, '+wnote+')'}
     if(mode==='C'&&ht>0){g=0.413*ht/cr;label='eGFR (bedside Schwartz)'}
   }
   if(!(g>0)){$('out').innerHTML='<span class="note">Enter values to highlight the matching renal dose for every drug, or pick a band:</span>';return}
-  const b=g>50?0:g>=10?1:2;
-  $('out').innerHTML=`<span class="gfr">${g.toFixed(0)}</span><span class="note" style="margin:0">${label}</span><span class="band b${b}">${BL[b]}</span>`;
+  const b=g>50?0:g>=10?1:2,pb=g>=60?0:g>=30?1:g>=15?2:3;
+  $('out').innerHTML=`<span class="gfr">${g.toFixed(0)}</span><span class="note" style="margin:0">${label}</span><span class="band b${b}">${BL[b]}</span>`+(mode==='A'?`<span class="band b${pb===0?0:pb===3?2:1}">PGIMER ${PBL[pb]}</span>`:'');
+  setPBand(mode==='A'?pb:null);
   setBand(b);
 }
-['age','sex','wt','ht','cr','cu'].forEach(id=>$(id).addEventListener('input',calcGFR));
-$('q').addEventListener('input',render);$('onlyAdj').addEventListener('change',render);$('onlyBook').addEventListener('change',render);
-try{const s=JSON.parse(localStorage.getItem('ctvsRenal')||'{}');for(const k of ['age','sex','wt','ht','cr','cu'])if(s[k]!=null)$(k).value=s[k];if(s.mode)mode=s.mode}catch(e){}
-window.addEventListener('pagehide',()=>{try{const s={mode};for(const k of ['age','sex','wt','ht','cr','cu'])s[k]=$(k).value;localStorage.setItem('ctvsRenal',JSON.stringify(s))}catch(e){}});
+['age','sex','wt','ht','wb','cr','cu'].forEach(id=>$(id).addEventListener('input',calcGFR));
+$('q').addEventListener('input',render);$('onlyAdj').addEventListener('change',render);$('onlyBook').addEventListener('change',render);$('cov').addEventListener('change',render);
+try{const s=JSON.parse(localStorage.getItem('ctvsRenal')||'{}');for(const k of ['age','sex','wt','ht','wb','cr','cu'])if(s[k]!=null)$(k).value=s[k];if(s.mode)mode=s.mode}catch(e){}
+window.addEventListener('pagehide',()=>{try{const s={mode};for(const k of ['age','sex','wt','ht','wb','cr','cu'])s[k]=$(k).value;localStorage.setItem('ctvsRenal',JSON.stringify(s))}catch(e){}});
 setMode(mode);render();
 
 // shared patient weight with the other tabs
